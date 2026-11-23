@@ -173,9 +173,9 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
 
   private hasFileUrlLink(cache: CachedMetadataEx, shouldSkipReference: ((reference: Reference) => boolean) | null): boolean {
     const externalLinks = [
-      ...cache.externalLinks ?? [],
-      ...cache.frontmatterExternalLinks ?? [],
-      ...cache.multiValueFrontmatterExternalLinks ?? []
+      ...(cache.externalLinks ?? []),
+      ...(cache.frontmatterExternalLinks ?? []),
+      ...(cache.multiValueFrontmatterExternalLinks ?? [])
     ];
     return externalLinks.some((externalLink) =>
       externalLink.parseLinkResult.isFileUrl

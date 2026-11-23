@@ -18,7 +18,7 @@ import {
 type GenerateMarkdownLinkNativeFunction = FileManager['generateMarkdownLink'];
 
 vi.mock('@mnaoumov/obsidian-lib/link', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/obsidian-lib/link')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/obsidian-lib/link')>()),
   generateMarkdownLink: vi.fn().mockReturnValue('[generated](link.md)')
 }));
 

@@ -18,7 +18,7 @@ import {
 } from 'vitest';
 
 vi.mock('@mnaoumov/obsidian-lib/link', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/obsidian-lib/link')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/obsidian-lib/link')>()),
   generateMarkdownLink: vi.fn()
 }));
 
