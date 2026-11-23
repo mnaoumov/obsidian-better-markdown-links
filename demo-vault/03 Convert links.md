@@ -90,7 +90,7 @@ The **Link style** setting (`linkStyleMode`) decides which style is written:
 - **Markdown**
   - always write `[alias](<path/to/target.md>)`, whatever that Obsidian setting says. This one also applies to links the plugin generates from scratch and to embeds being demoted, not only to links being converted.
 
-Four commands force the Markdown style for a single run, leaving the setting alone - the replacement for **Replace all wikilinks with markdown links** and its siblings from [Consistent Attachments and Links](https://github.com/mnaoumov/obsidian-consistent-attachments-and-links):
+Four commands force the Markdown style for a single run, leaving the setting alone - the replacement for **Replace all wikilinks with markdown links** and its siblings from [Consistent Attachments and Links](https://github.com/dy-sh/obsidian-consistent-attachments-and-links):
 
 - **`Better Markdown Links`: Convert links to Markdown in current selection**
 - **`Better Markdown Links`: Convert links to Markdown in current file**
@@ -183,7 +183,7 @@ Outside the default, the **Should use leading dot for relative paths** and **Sho
 
 A relative path is always rewritten as the shortest relative path to its target. A link that climbs out of its folders and back in, such as `[[../../alpha/bravo/delta]]` in `alpha/bravo/charlie.md`, becomes `[[./delta]]`, and `[delta](<../../alpha/bravo/delta.md>)` becomes `[delta](<./delta.md>)`. The leading dot keeps it visibly relative, so it is not the bare `[[delta]]` of the shortest path style. The convert commands, the automatic conversion and the commands below all do this.
 
-Four commands force the relative style for a single run, leaving the setting alone - the replacement for **Convert all link paths to relative** and its siblings from [Consistent Attachments and Links](https://github.com/mnaoumov/obsidian-consistent-attachments-and-links):
+Four commands force the relative style for a single run, leaving the setting alone - the replacement for **Convert all link paths to relative** and its siblings from [Consistent Attachments and Links](https://github.com/dy-sh/obsidian-consistent-attachments-and-links):
 
 - **`Better Markdown Links`: Convert link paths to relative in current selection**
 - **`Better Markdown Links`: Convert link paths to relative in current file**
