@@ -814,7 +814,7 @@ async function installAdvancedMetadataCache(): Promise<void> {
 async function readNameLookups(): Promise<string[]> {
   return await evalInObsidian({
     callback(): string[] {
-      return [...window.betterMarkdownLinksNameLookups ?? []];
+      return [...(window.betterMarkdownLinksNameLookups ?? [])];
     },
     vaultPath: getTemporaryVault().path
   });

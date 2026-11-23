@@ -32,7 +32,7 @@ import {
 import type { EmbedDemoter } from '../../conversion/embed-demoter.ts';
 
 vi.mock('@mnaoumov/obsidian-lib/file-system', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/obsidian-lib/file-system')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/obsidian-lib/file-system')>()),
   isMarkdownFile: vi.fn()
 }));
 

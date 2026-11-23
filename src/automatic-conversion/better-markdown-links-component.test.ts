@@ -45,14 +45,14 @@ vi.mock('@mnaoumov/typescript-lib/abort-controller', () => ({
 // of the openLinkText patch handler can be exercised. convertAsyncToSync keeps its real behavior
 // (re-exported via importOriginal) so the real layout-ready/event wiring runs unchanged.
 vi.mock('@mnaoumov/typescript-lib/async', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/typescript-lib/async')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/typescript-lib/async')>()),
   handleSilentError: vi.fn()
 }));
 
 // Stub only the return value of the pure utility convertLink. getGenerateMarkdownLinkDefaultParamsFns
 // (same module) keeps its real implementation so the real default-params wiring is observable.
 vi.mock('@mnaoumov/obsidian-lib/link', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/obsidian-lib/link')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/obsidian-lib/link')>()),
   convertLink: vi.fn()
 }));
 
@@ -120,6 +120,7 @@ interface EditorSuggestStub {
 const NOTE_CONTENT = 'note content';
 
 interface CreateContextOptions {
+  readonly files?: ConfiguredFiles;
   readonly generatedLinkPathStyle?: LinkPathStyle;
   readonly generatedLinkStyle?: LinkStyle;
   readonly shouldNormalizeFileLinks?: boolean;
@@ -168,11 +169,11 @@ const DEFAULT_FILES: ConfiguredFiles = {
   'note.md': NOTE_CONTENT
 };
 
-function createContext(files: ConfiguredFiles = {}, options: CreateContextOptions = {}): TestContext {
+function createContext(options: CreateContextOptions = {}): TestContext {
   const appMock = AppCls.createConfigured__({
     files: {
       ...DEFAULT_FILES,
-      ...files
+      ...options.files
     }
   });
   // Seed a stub `commands` on the configured App mock, which lacks one.
@@ -369,7 +370,7 @@ describe('BetterMarkdownLinksComponent', () => {
     });
 
     it('should carry the forced markdown style into the default link generation params', () => {
-      const context = createContext({}, { generatedLinkStyle: castTo<LinkStyle>('Markdown') });
+      const context = createContext({ generatedLinkStyle: castTo<LinkStyle>('Markdown') });
 
       loadComponent(context);
 
@@ -377,7 +378,7 @@ describe('BetterMarkdownLinksComponent', () => {
     });
 
     it('should carry the forced link path style into the default link generation params', () => {
-      const context = createContext({}, { generatedLinkPathStyle: castTo<LinkPathStyle>('RelativePathToTheSource') });
+      const context = createContext({ generatedLinkPathStyle: castTo<LinkPathStyle>('RelativePathToTheSource') });
 
       loadComponent(context);
 
@@ -507,7 +508,7 @@ describe('BetterMarkdownLinksComponent', () => {
     });
 
     it('should convert when the only pending change is a GitHub heading anchor', async () => {
-      const context = createContext({}, { shouldUseGitHubHeadingAnchors: true });
+      const context = createContext({ shouldUseGitHubHeadingAnchors: true });
       vi.mocked(getReferences).mockReturnValue([castTo<Reference>({ link: 'missing.md#Heading', original: 'converted' })]);
       vi.mocked(toGitHubHeadingAnchorLink).mockReturnValue('[x](target.md#anchor)');
 
@@ -518,7 +519,7 @@ describe('BetterMarkdownLinksComponent', () => {
     });
 
     it('should not convert when every link already carries its GitHub heading anchor', async () => {
-      const context = createContext({}, { shouldUseGitHubHeadingAnchors: true });
+      const context = createContext({ shouldUseGitHubHeadingAnchors: true });
       vi.mocked(getReferences).mockReturnValue([castTo<Reference>({ link: 'missing.md#Heading', original: 'converted' })]);
       vi.mocked(toGitHubHeadingAnchorLink).mockImplementation(({ linkText }) => linkText);
 
@@ -652,7 +653,7 @@ describe('BetterMarkdownLinksComponent', () => {
     });
 
     it('should not parse external links or convert a file:// link when normalization is disabled', async () => {
-      const context = createContext({}, { shouldNormalizeFileLinks: false });
+      const context = createContext({ shouldNormalizeFileLinks: false });
       const file = makeTFile('note.md');
       vi.mocked(getReferences).mockReturnValue([makeLink('converted')]);
       vi.mocked(parseMetadata).mockResolvedValue(makeCacheWithExternalLinks(true, 'body'));
@@ -762,7 +763,7 @@ describe('BetterMarkdownLinksComponent', () => {
 
   describe('openLinkText patch', () => {
     it('should call the fallback and skip processing when the source file is missing', async () => {
-      const context = createContext({ 'target.md': 'content' });
+      const context = createContext({ files: { 'target.md': 'content' } });
       loadComponent(context);
       const handleNavigationSpy = vi.spyOn(context.component, 'handleNavigation');
 
@@ -773,8 +774,10 @@ describe('BetterMarkdownLinksComponent', () => {
 
     it('should process the source file after the fallback', async () => {
       const context = createContext({
-        'source.md': '',
-        'target.md': 'content'
+        files: {
+          'source.md': '',
+          'target.md': 'content'
+        }
       });
       loadComponent(context);
       const handleNavigationSpy = vi.spyOn(context.component, 'handleNavigation').mockResolvedValue(undefined);
@@ -787,8 +790,10 @@ describe('BetterMarkdownLinksComponent', () => {
 
     it('should swallow silent errors thrown while processing', async () => {
       const context = createContext({
-        'source.md': '',
-        'target.md': 'content'
+        files: {
+          'source.md': '',
+          'target.md': 'content'
+        }
       });
       loadComponent(context);
       vi.spyOn(context.component, 'handleNavigation').mockRejectedValue(new Error('silent'));
@@ -799,8 +804,10 @@ describe('BetterMarkdownLinksComponent', () => {
 
     it('should rethrow non-silent errors thrown while processing', async () => {
       const context = createContext({
-        'source.md': '',
-        'target.md': 'content'
+        files: {
+          'source.md': '',
+          'target.md': 'content'
+        }
       });
       loadComponent(context);
       vi.spyOn(context.component, 'handleNavigation').mockRejectedValue(new Error('boom'));
