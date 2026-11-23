@@ -10,8 +10,8 @@ import type {
 } from 'obsidian';
 
 import {
-  around,
-  MonkeyAroundComponent
+  MonkeyAroundComponent,
+  patchMethod
 } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
 import {
   generateMarkdownLink,
@@ -188,12 +188,8 @@ export class LinkSuggestionPatchComponent extends MonkeyAroundComponent {
           return;
         }
 
-        const uninstall = this.patchAutocompleteTransaction(context.editor, sourcePath);
-        try {
-          fallback();
-        } finally {
-          uninstall();
-        }
+        using _ = this.patchAutocompleteTransaction(context.editor, sourcePath);
+        fallback();
       }
     });
   }
@@ -213,30 +209,41 @@ export class LinkSuggestionPatchComponent extends MonkeyAroundComponent {
     return (contextFile ?? this.app.workspace.getActiveViewOfType(FileView)?.file)?.path ?? null;
   }
 
-  private patchAutocompleteTransaction(editor: Editor, sourcePath: string): () => void {
+  /**
+   * Patches the context editor's `transaction` for the duration of one `selectSuggestion` call.
+   *
+   * @param editor - The editor the suggester inserts its link into.
+   * @param sourcePath - The path the inserted link is generated relative to.
+   * @returns A disposable that removes the patch.
+   */
+  private patchAutocompleteTransaction(editor: Editor, sourcePath: string): Disposable {
     const app = this.app;
     const {
       shouldConvertFrontmatterWikilinksToMarkdown,
       shouldUseGitHubHeadingAnchors
     } = this.pluginSettingsComponent.settings;
 
-    return around(editor, {
-      transaction: (next) =>
-        function transactionPatched(this: Editor, tx: EditorTransaction, origin?: string): void {
-          next.call(
-            this,
-            origin === AUTOCOMPLETE_TRANSACTION_ORIGIN
-              ? rewriteAutocompleteTransaction({
-                app,
-                frontmatter: getAutocompleteFrontmatterContext({ editor: this, shouldConvertFrontmatterWikilinksToMarkdown, tx }),
-                shouldUseGitHubHeadingAnchors,
-                sourcePath,
-                tx
-              })
-              : tx,
-            origin
-          );
-        }
+    return patchMethod({
+      $object: editor,
+      methodName: 'transaction',
+      patchHandler: ({
+        originalArguments: [tx, origin],
+        originalMethodBound,
+        originalThis
+      }) => {
+        originalMethodBound(
+          origin === AUTOCOMPLETE_TRANSACTION_ORIGIN
+            ? rewriteAutocompleteTransaction({
+              app,
+              frontmatter: getAutocompleteFrontmatterContext({ editor: originalThis, shouldConvertFrontmatterWikilinksToMarkdown, tx }),
+              shouldUseGitHubHeadingAnchors,
+              sourcePath,
+              tx
+            })
+            : tx,
+          origin
+        );
+      }
     });
   }
 }
