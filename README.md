@@ -70,11 +70,16 @@ A copy of the vault ships with every release. You can access it via any of the f
 | [`Embed Link Converter`](https://community.obsidian.md/plugins/embed-link-converter) | Image-embed syntax conversion; preview and backups; paths unchanged | Overlaps on conversion; all link paths/styles; demotes embeds to links rather than changing embed syntax |
 | [`Link Converter`](https://community.obsidian.md/plugins/obsidian-link-converter) | Converts wikilink/Markdown syntax and relative, absolute or shortest paths | Broader conversion: selections/folders, angle brackets, leading `./` and automatic save-time conversion |
 | [`Logseq Style Alias`](https://community.obsidian.md/plugins/logseq-style-alias) | Resolves bare alias links without edits; empty-note cleanup | Alternative alias handling: explicit rewrites; optional note creation |
+| [`Markdown Heading Links`](https://community.obsidian.md/plugins/markdown-heading-links) | `GitHub`-style heading slugs in Markdown links: hover previews, navigation, `#` autocomplete in a link destination; copy-slug buttons and commands | Covers part of the same goal: writes and resolves the same slugs for every generated or converted link, behind a setting |
 | [`Markdown Link Space Encoder`](https://community.obsidian.md/plugins/markdown-link-space-encoder) | Encodes selected spaces as `%20` | Alternative space handling: angle-bracketed paths; spaces preserved |
+| [`Missing Link File Creator`](https://community.obsidian.md/plugins/missing-link-file-creator) | Creates notes for unresolved wikilinks in a note, selection or folder; aliases to frontmatter; per-name folder and template rules | Overlaps on creating missing notes, which here is an opt-in step of link conversion; adds alias resolution; no templates or rules |
+| [`Pointificate Links`](https://community.obsidian.md/plugins/pointificate-links) | Decodes `%20`-encoded Markdown link paths into angle brackets, as they are inserted or by a command on the note | Same goal for angle brackets; adds the other path and link styles, selection, folder and vault scopes |
+| [`Unresolved Link Helper`](https://community.obsidian.md/plugins/unresolved-link-helper) | Following an unresolved link asks for a title and folder, creates the note with the link text as an alias, rewrites the link | Alternative unresolved-link handling: resolves via existing aliases or creates the note during conversion, with no dialog |
 | [`Update Relative Links`](https://community.obsidian.md/plugins/update-relative-links) | Repairs relative Markdown paths on moves; converts paths to relative | Overlaps on paths; other path styles and angle brackets; delegates move handling |
+| [`Wikilink Helper`](https://community.obsidian.md/plugins/wikilink-helper) | Fills wikilink display text on `\|`; normalizes wikilink case to the file's real name on save or by command | Overlaps on save-time normalization: link paths regenerated from the resolved file; no display-text insertion |
 | [`Wikilinks to MDLinks`](https://community.obsidian.md/plugins/wikilinks-to-mdlinks-obsidian) | Toggles the link under the cursor between wikilink and Markdown | Broader conversion scope: a selection, note, folder or vault to one style |
 
-Last searched for similar plugins on 2026-10-26.
+Last searched for similar plugins on 2026-11-23.
 
 ## For plugin developers
 
