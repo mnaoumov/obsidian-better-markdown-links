@@ -33,10 +33,21 @@ export class ConvertLinkPathsToRelativeInEntireVaultCommandHandler extends Globa
   }
 
   protected override async execute(): Promise<void> {
+    const notes = await this.linkConverter.previewConversionInFolder({
+      commandName: 'Convert link paths to relative',
+      folder: this.app.vault.getRoot(),
+      shouldForceRelativeLinkPathStyle: true,
+      shouldResolveUnresolvedLinks: true
+    });
+    if (!notes) {
+      return;
+    }
+
     await this.bulkOperationCommitComponent.runBulkOperation({
       operation: async () => {
         await this.linkConverter.convertLinksInFolder({
           folder: this.app.vault.getRoot(),
+          notes,
           shouldForceRelativeLinkPathStyle: true,
           shouldResolveUnresolvedLinks: true
         });

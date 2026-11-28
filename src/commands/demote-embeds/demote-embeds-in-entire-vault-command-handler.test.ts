@@ -1,5 +1,8 @@
 import type { BulkOperationCommitComponent } from '@mnaoumov/obsidian-lib/components/bulk-operation-commit-component';
-import type { App as AppOriginal } from 'obsidian';
+import type {
+  App as AppOriginal,
+  TFile
+} from 'obsidian';
 
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
@@ -16,16 +19,20 @@ import type { EmbedDemoter } from '../../conversion/embed-demoter.ts';
 
 import { DemoteEmbedsInEntireVaultCommandHandler } from './demote-embeds-in-entire-vault-command-handler.ts';
 
+const PLANNED_NOTES: readonly TFile[] = [strictProxy<TFile>({ path: 'planned.md' })];
+
 describe('DemoteEmbedsInEntireVaultCommandHandler', () => {
   let app: AppOriginal;
   let demoteEmbedsInFolder: ReturnType<typeof vi.fn<EmbedDemoter['demoteEmbedsInFolder']>>;
+  let previewDemotionInFolder: ReturnType<typeof vi.fn<EmbedDemoter['previewDemotionInFolder']>>;
   let handler: DemoteEmbedsInEntireVaultCommandHandler;
   let runBulkOperation: ReturnType<typeof vi.fn<BulkOperationCommitComponent['runBulkOperation']>>;
 
   beforeEach(() => {
     app = App.createConfigured__().asOriginalType__();
     demoteEmbedsInFolder = vi.fn<EmbedDemoter['demoteEmbedsInFolder']>().mockResolvedValue(undefined);
-    const embedDemoter = strictProxy<EmbedDemoter>({ demoteEmbedsInFolder });
+    previewDemotionInFolder = vi.fn<EmbedDemoter['previewDemotionInFolder']>().mockResolvedValue(PLANNED_NOTES);
+    const embedDemoter = strictProxy<EmbedDemoter>({ demoteEmbedsInFolder, previewDemotionInFolder });
     runBulkOperation = vi.fn<BulkOperationCommitComponent['runBulkOperation']>(async (params) => await params.operation());
     const bulkOperationCommitComponent = strictProxy<BulkOperationCommitComponent>({ runBulkOperation: castTo(runBulkOperation) });
     handler = new DemoteEmbedsInEntireVaultCommandHandler({ app, bulkOperationCommitComponent, embedDemoter });
@@ -40,8 +47,19 @@ describe('DemoteEmbedsInEntireVaultCommandHandler', () => {
     handler.buildCommand().checkCallback?.(false);
 
     await vi.waitFor(() => {
-      expect(demoteEmbedsInFolder).toHaveBeenCalledExactlyOnceWith({ folder: root });
+      expect(previewDemotionInFolder).toHaveBeenCalledExactlyOnceWith({ folder: root });
+      expect(demoteEmbedsInFolder).toHaveBeenCalledExactlyOnceWith({ folder: root, notes: PLANNED_NOTES });
       expect(runBulkOperation).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ summary: 'Demote embeds to links in entire vault' }));
     });
+  });
+  it('should run nothing when the preview is cancelled', async () => {
+    previewDemotionInFolder.mockResolvedValue(null);
+    handler.buildCommand().checkCallback?.(false);
+
+    await vi.waitFor(() => {
+      expect(previewDemotionInFolder).toHaveBeenCalledOnce();
+    });
+    expect(demoteEmbedsInFolder).not.toHaveBeenCalled();
+    expect(runBulkOperation).not.toHaveBeenCalled();
   });
 });

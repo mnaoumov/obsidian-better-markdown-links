@@ -59,6 +59,7 @@ export class PluginSettings {
   public shouldCreateMissingNotes = false;
   public shouldIncludeAttachmentExtensionToEmbedAlias = false;
   public shouldNormalizeFileLinks = true;
+  public shouldPreviewBulkConversions = true;
   public shouldResolveGitHubHeadingAnchors = true;
   public shouldResolveLinksStrictly = false;
   public shouldResolveLinksViaAliases = false;

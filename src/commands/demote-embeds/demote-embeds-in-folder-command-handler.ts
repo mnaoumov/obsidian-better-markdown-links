@@ -34,10 +34,18 @@ export class DemoteEmbedsInFolderCommandHandler extends FolderCommandHandler {
   }
 
   protected override async executeFolder(folder: TFolder): Promise<void> {
+    const notes = await this.embedDemoter.previewDemotionInFolder({
+      folder
+    });
+    if (!notes) {
+      return;
+    }
+
     await this.bulkOperationCommitComponent.runBulkOperation({
       operation: async () => {
         await this.embedDemoter.demoteEmbedsInFolder({
-          folder
+          folder,
+          notes
         });
       },
       summary: `Demote embeds to links in ${folder.path}`

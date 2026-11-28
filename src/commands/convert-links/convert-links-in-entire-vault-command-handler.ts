@@ -29,10 +29,20 @@ export class ConvertLinksInEntireVaultCommandHandler extends GlobalCommandHandle
   }
 
   protected override async execute(): Promise<void> {
+    const notes = await this.linkConverter.previewConversionInFolder({
+      commandName: 'Convert links',
+      folder: this.app.vault.getRoot(),
+      shouldResolveUnresolvedLinks: true
+    });
+    if (!notes) {
+      return;
+    }
+
     await this.bulkOperationCommitComponent.runBulkOperation({
       operation: async () => {
         await this.linkConverter.convertLinksInFolder({
           folder: this.app.vault.getRoot(),
+          notes,
           shouldResolveUnresolvedLinks: true
         });
       },

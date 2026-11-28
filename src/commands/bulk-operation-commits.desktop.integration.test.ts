@@ -104,6 +104,7 @@ afterAll(async () => {
       await (settingTab as TestableSettingsTab | undefined)?.pluginSettingsComponent.editAndSave((settings) => {
         settings.linkConversionMode = defaultMode;
         settings.shouldCommitBulkOperations = false;
+        settings.shouldPreviewBulkConversions = true;
       });
       const folder = app.vault.getFolderByPath(folderPath);
       if (folder) {
@@ -179,6 +180,8 @@ async function runConvertLinksInFolder(): Promise<string> {
       await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((settings) => {
         settings.linkConversionMode = mode;
         settings.shouldCommitBulkOperations = true;
+        // The run starts at once, so this suite is about its commits; the preview has a suite of its own.
+        settings.shouldPreviewBulkConversions = false;
       });
 
       await app.vault.createFolder(folderPath);

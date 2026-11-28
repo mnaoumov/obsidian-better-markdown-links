@@ -406,6 +406,21 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       }),
       this.settingEx({
         desc: createFragment((f) => {
+          f.appendText('Whether to preview each in-folder and entire-vault command run before it writes anything.');
+          f.createEl('br');
+          f.appendText('The preview lists every note the run would rewrite, with each changed line before and after, and the notes it would create. Nothing is written until you confirm, and then only the notes the preview listed.');
+          f.createEl('br');
+          f.appendText('If disabled, the run starts at once.');
+        }),
+        name: 'Should preview bulk conversions',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldPreviewBulkConversions', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
           f.appendText('Whether to record each in-folder and entire-vault command run as git commits, when the vault is inside a git repository.');
           f.createEl('br');
           f.appendText('Whatever was pending is committed first as ');

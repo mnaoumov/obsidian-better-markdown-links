@@ -2,6 +2,7 @@ import type { AbortSignalComponent } from '@mnaoumov/obsidian-lib/components/abo
 import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
 import type {
   EditReferencesParams,
+  GenerateMarkdownLinkParams,
   UpdateFileUrlLinksInFileParams,
   UpdateReferencesInFileParams
 } from '@mnaoumov/obsidian-lib/link';
@@ -9,6 +10,7 @@ import type { OffsetRange } from '@mnaoumov/obsidian-lib/reference';
 import type { ResourceLockComponent } from '@mnaoumov/obsidian-lib/resource-lock';
 import type {
   App,
+  Reference,
   TFile,
   TFolder
 } from 'obsidian';
@@ -16,10 +18,14 @@ import type {
 import { getMarkdownFiles } from '@mnaoumov/obsidian-lib/file-system';
 import {
   editReferences,
+  editReferencesInContent,
   extractReferenceFile,
+  generateMarkdownLink,
   LinkPathStyle,
   LinkStyle,
+  updateFileUrlLinksInContent,
   updateFileUrlLinksInFile,
+  updateReferencesInContent,
   updateReferencesInFile
 } from '@mnaoumov/obsidian-lib/link';
 import { loop } from '@mnaoumov/obsidian-lib/loop';
@@ -27,18 +33,52 @@ import { confirm } from '@mnaoumov/obsidian-lib/modals/confirm';
 import { readSafe } from '@mnaoumov/obsidian-lib/vault';
 import { abortSignalAny } from '@mnaoumov/typescript-lib/abort-controller';
 import { normalizeOptionalProperties } from '@mnaoumov/typescript-lib/object-utils';
+import { Platform } from 'obsidian';
 
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
+import type { LinkPathStyleParams } from '../settings/plugin-settings.ts';
 import type { ResolveUnresolvedLinksInFileParams } from './unresolved-link-resolver.ts';
 
 import { toGitHubHeadingAnchorLink } from '../github-heading-anchors/github-heading-anchor-link.ts';
+import { previewBulkRun } from '../preview/bulk-run-preview.ts';
 import { getLinkStyleForReference } from './frontmatter-wikilink-style.ts';
 import { getLinkTargetExclusionPredicate } from './link-target-exclusion.ts';
-import { resolveUnresolvedLinksInFile } from './unresolved-link-resolver.ts';
+import {
+  resolveUnresolvedLinksInContent,
+  resolveUnresolvedLinksInFile
+} from './unresolved-link-resolver.ts';
+
+interface FileUrlLinksPassOptions {
+  readonly app: App;
+  readonly shouldSkipReference: ReferencePredicate;
+  readonly shouldSkipReferencesInHeadings: true;
+  readonly shouldUseAngleBrackets: boolean;
+}
 
 interface GetConversionSubjectParams {
   readonly shouldForceMarkdownLinkStyle: boolean;
   readonly shouldForceRelativeLinkPathStyle: boolean;
+}
+
+interface GitHubHeadingAnchorsPassOptions {
+  readonly app: App;
+  readonly referenceConverter: (reference: Reference) => null | string;
+  readonly shouldSkipReference: ReferencePredicate;
+  readonly shouldSkipReferencesInHeadings: true;
+}
+
+interface LinkConversionPasses {
+  readonly fileUrlLinks: FileUrlLinksPassOptions | null;
+  readonly gitHubHeadingAnchors: GitHubHeadingAnchorsPassOptions | null;
+  readonly linkPathStyleParams: LinkPathStyleParams;
+  readonly linkStyle: LinkStylePassOptions;
+}
+
+interface LinkConverterBuildPassesParams {
+  readonly file: TFile;
+  readonly shouldForceMarkdownLinkStyle?: boolean;
+  readonly shouldForceRelativeLinkPathStyle?: boolean;
+  readonly shouldSkipReference: ReferencePredicate;
 }
 
 interface LinkConverterConstructorParams {
@@ -47,6 +87,44 @@ interface LinkConverterConstructorParams {
   readonly pluginNoticeComponent: PluginNoticeComponent;
   readonly pluginSettingsComponent: PluginSettingsComponent;
   readonly resourceLockComponent: ResourceLockComponent;
+}
+
+interface LinkConverterConvertLinksInContentParams {
+  readonly abortSignal?: AbortSignal;
+
+  /**
+   * The note's content, as the real run would read it.
+   */
+  readonly content: string;
+
+  readonly file: TFile;
+
+  /**
+   * The notes the run would create, shared across every note of one preview. See
+   * `ResolveUnresolvedLinksInContentParams.plannedNotePaths`.
+   */
+  readonly plannedNotePaths: Map<string, string>;
+
+  /**
+   * See {@link LinkConverterConvertLinksInFileParams.shouldForceMarkdownLinkStyle}.
+   *
+   * @default `false`
+   */
+  readonly shouldForceMarkdownLinkStyle?: boolean;
+
+  /**
+   * See {@link LinkConverterConvertLinksInFileParams.shouldForceRelativeLinkPathStyle}.
+   *
+   * @default `false`
+   */
+  readonly shouldForceRelativeLinkPathStyle?: boolean;
+
+  /**
+   * See {@link LinkConverterConvertLinksInFileParams.shouldResolveUnresolvedLinks}.
+   *
+   * @default `false`
+   */
+  readonly shouldResolveUnresolvedLinks?: boolean;
 }
 
 interface LinkConverterConvertLinksInFileParams {
@@ -108,6 +186,13 @@ interface LinkConverterConvertLinksInFolderParams {
   readonly folder: TFolder;
 
   /**
+   * The notes to convert, when a preview has already narrowed the run to the notes it changes.
+   *
+   * @default every note in {@link LinkConverterConvertLinksInFolderParams.folder}, recursively
+   */
+  readonly notes?: readonly TFile[];
+
+  /**
    * See {@link LinkConverterConvertLinksInFileParams.shouldForceMarkdownLinkStyle}.
    *
    * @default `false`
@@ -129,6 +214,24 @@ interface LinkConverterConvertLinksInFolderParams {
   readonly shouldResolveUnresolvedLinks?: boolean;
 }
 
+interface LinkConverterPreviewConversionInFolderParams extends LinkConverterConvertLinksInFolderParams {
+  /**
+   * The command's name, for example `Convert links`, which the preview's title and button carry.
+   */
+  readonly commandName: string;
+}
+
+interface LinkStylePassOptions extends LinkPathStyleParams {
+  readonly app: App;
+  readonly linkStyle: LinkStyle;
+  readonly linkStyleProvider: (reference: Reference) => LinkStyle | null;
+  readonly newSourcePathOrFile: TFile;
+  readonly shouldSkipReference: ReferencePredicate;
+  readonly shouldSkipReferencesInHeadings: true;
+}
+
+type ReferencePredicate = ((reference: Reference) => boolean) | null;
+
 export class LinkConverter {
   private readonly abortSignalComponent: AbortSignalComponent;
   private readonly app: App;
@@ -142,6 +245,79 @@ export class LinkConverter {
     this.pluginNoticeComponent = params.pluginNoticeComponent;
     this.pluginSettingsComponent = params.pluginSettingsComponent;
     this.resourceLockComponent = params.resourceLockComponent;
+  }
+
+  /**
+   * The dry run of {@link convertLinksInFile} for the bulk-run preview: the same passes, with the same options,
+   * through `obsidian-lib`'s in-content twins, so nothing is written and no note is created.
+   *
+   * A note excluded by the include/exclude paths comes back unchanged, as the folder run skips it.
+   *
+   * @param params - See {@link LinkConverterConvertLinksInContentParams}.
+   * @returns The note's content as the real run would leave it.
+   */
+  public async convertLinksInContent(params: LinkConverterConvertLinksInContentParams): Promise<string> {
+    const abortSignal = abortSignalAny(this.abortSignalComponent.abortSignal, params.abortSignal);
+    abortSignal.throwIfAborted();
+    const settings = this.pluginSettingsComponent.settings;
+    const { file } = params;
+
+    if (settings.isPathIgnored(file.path)) {
+      return params.content;
+    }
+
+    const shouldSkipReference = getLinkTargetExclusionPredicate({ app: this.app, settings, sourceFile: file });
+    const passes = this.buildPasses({ ...params, shouldSkipReference });
+    let content = params.content;
+
+    if (params.shouldResolveUnresolvedLinks && (settings.shouldResolveLinksViaAliases || settings.shouldCreateMissingNotes)) {
+      content = await resolveUnresolvedLinksInContent({
+        abortSignal,
+        app: this.app,
+        content,
+        file,
+        generatePlannedNoteLink: ({ link, notePath }) =>
+          generateMarkdownLink(normalizeOptionalProperties<GenerateMarkdownLinkParams>({
+            alias: link.displayText ?? '',
+            app: this.app,
+            isNonExistingFileAllowed: true,
+            linkStyle: passes.linkStyle.linkStyleProvider(link) ?? undefined,
+            originalLink: link.original,
+            sourcePathOrFile: file,
+            targetPathOrFile: notePath,
+            ...passes.linkPathStyleParams
+          })),
+        plannedNotePaths: params.plannedNotePaths,
+        shouldCreateMissingNotes: settings.shouldCreateMissingNotes,
+        shouldResolveLinksViaAliases: settings.shouldResolveLinksViaAliases,
+        shouldSkipReference
+      });
+    }
+
+    // `updateReferencesInContent` takes no abort signal, so the run's is checked before it.
+    abortSignal.throwIfAborted();
+    content = await updateReferencesInContent({
+      ...passes.linkStyle,
+      content
+    });
+
+    if (passes.gitHubHeadingAnchors) {
+      content = await editReferencesInContent({
+        abortSignal,
+        ...passes.gitHubHeadingAnchors,
+        content
+      });
+    }
+
+    if (passes.fileUrlLinks) {
+      content = await updateFileUrlLinksInContent({
+        abortSignal,
+        ...passes.fileUrlLinks,
+        content
+      });
+    }
+
+    return content;
   }
 
   public async convertLinksInFile(params: LinkConverterConvertLinksInFileParams): Promise<void> {
@@ -194,68 +370,41 @@ export class LinkConverter {
       await carryOffsetRange();
     }
 
-    const linkStyle = params.shouldForceMarkdownLinkStyle ? LinkStyle.Markdown : settings.getLinkStyle();
+    const passes = this.buildPasses({ ...params, shouldSkipReference });
+    const fileOptions = {
+      pluginNoticeComponent: this.pluginNoticeComponent,
+      resourceLockComponent: this.resourceLockComponent
+    };
+
     await updateReferencesInFile(normalizeOptionalProperties<UpdateReferencesInFileParams>({
       abortSignal,
-      app: this.app,
-      linkStyle,
-      linkStyleProvider: (reference) =>
-        getLinkStyleForReference({
-          linkStyle,
-          reference,
-          shouldConvertFrontmatterWikilinksToMarkdown: settings.shouldConvertFrontmatterWikilinksToMarkdown
-        }),
-      newSourcePathOrFile: params.file,
-      offsetRange,
-      pluginNoticeComponent: this.pluginNoticeComponent,
-      resourceLockComponent: this.resourceLockComponent,
-      // A link whose target `excludeLinkTargetPaths` matches is left as written (issue #45).
-      shouldSkipReference,
-      // A link inside a heading is part of the heading's text, so converting it would change the heading and
-      // break every `#heading` link to it (issue #44). The automatic-conversion probe skips the same links.
-      shouldSkipReferencesInHeadings: true,
-      ...settings.buildLinkPathStyleParams(
-        params.shouldForceRelativeLinkPathStyle ? LinkPathStyle.RelativePathToTheSource : settings.getLinkPathStyle()
-      )
+      ...passes.linkStyle,
+      ...fileOptions,
+      offsetRange
     }));
 
-    if (settings.shouldUseGitHubHeadingAnchors) {
+    if (passes.gitHubHeadingAnchors) {
       await carryOffsetRange();
       await editReferences(normalizeOptionalProperties<EditReferencesParams>({
         abortSignal,
-        app: this.app,
+        ...passes.gitHubHeadingAnchors,
+        ...fileOptions,
         offsetRange,
-        pathOrFile: params.file,
-        pluginNoticeComponent: this.pluginNoticeComponent,
-        referenceConverter: (reference) => {
-          const anchorLink = toGitHubHeadingAnchorLink({
-            app: this.app,
-            linkText: reference.original,
-            targetFile: extractReferenceFile({ app: this.app, reference, sourcePathOrFile: params.file })
-          });
-          return anchorLink === reference.original ? undefined : anchorLink;
-        },
-        resourceLockComponent: this.resourceLockComponent,
-        shouldSkipReference,
-        shouldSkipReferencesInHeadings: true
+        pathOrFile: params.file
       }));
     }
 
-    if (!settings.shouldNormalizeFileLinks) {
+    if (!passes.fileUrlLinks) {
       return;
     }
 
     await carryOffsetRange();
     await updateFileUrlLinksInFile(normalizeOptionalProperties<UpdateFileUrlLinksInFileParams>({
       abortSignal,
-      app: this.app,
+      ...passes.fileUrlLinks,
+      ...fileOptions,
       offsetRange,
-      pathOrFile: params.file,
-      pluginNoticeComponent: this.pluginNoticeComponent,
-      resourceLockComponent: this.resourceLockComponent,
-      shouldSkipReference,
-      shouldSkipReferencesInHeadings: true,
-      shouldUseAngleBrackets: settings.shouldUseAngleBrackets
+      pathOrFile: params.file
     }));
   }
 
@@ -270,7 +419,7 @@ export class LinkConverter {
     await loop({
       abortSignal,
       buildNoticeMessage: ({ item, iterationString }) => `Converting ${what} in note ${iterationString} - ${item.path}`,
-      items: getMarkdownFiles({
+      items: params.notes ? [...params.notes] : getMarkdownFiles({
         app: this.app,
         isRecursive: true,
         pathOrFolder: params.folder
@@ -291,6 +440,98 @@ export class LinkConverter {
       shouldContinueOnError: true,
       shouldShowProgressBar: true
     });
+  }
+
+  /**
+   * Previews a folder or entire-vault run and asks whether to go on, per the `Should preview bulk conversions`
+   * setting. See `previewBulkRun`.
+   *
+   * @param params - See {@link LinkConverterPreviewConversionInFolderParams}.
+   * @returns The notes to hand {@link convertLinksInFolder}, or `null` when the run is not to go ahead.
+   */
+  public async previewConversionInFolder(params: LinkConverterPreviewConversionInFolderParams): Promise<null | readonly TFile[]> {
+    const settings = this.pluginSettingsComponent.settings;
+    const plannedNotePaths = new Map<string, string>();
+    return await previewBulkRun({
+      abortSignal: abortSignalAny(this.abortSignalComponent.abortSignal, params.abortSignal),
+      app: this.app,
+      commandName: params.commandName,
+      folder: params.folder,
+      isCommitted: settings.shouldCommitBulkOperations && Platform.isDesktop,
+      isPreviewEnabled: settings.shouldPreviewBulkConversions,
+      plannedNotePaths,
+      pluginNoticeComponent: this.pluginNoticeComponent,
+      transform: async ({ content, file }): Promise<string> =>
+        await this.convertLinksInContent(normalizeOptionalProperties<LinkConverterConvertLinksInContentParams>({
+          abortSignal: params.abortSignal,
+          content,
+          file,
+          plannedNotePaths,
+          shouldForceMarkdownLinkStyle: params.shouldForceMarkdownLinkStyle,
+          shouldForceRelativeLinkPathStyle: params.shouldForceRelativeLinkPathStyle,
+          shouldResolveUnresolvedLinks: params.shouldResolveUnresolvedLinks
+        }))
+    });
+  }
+
+  /**
+   * The options of each pass of one note's conversion, shared by the real run and its dry run so the preview
+   * cannot disagree with what the run writes.
+   *
+   * @param params - See {@link LinkConverterBuildPassesParams}.
+   * @returns The options, with `null` for a pass the settings switch off.
+   */
+  private buildPasses(params: LinkConverterBuildPassesParams): LinkConversionPasses {
+    const settings = this.pluginSettingsComponent.settings;
+    const { file, shouldSkipReference } = params;
+    const linkStyle = params.shouldForceMarkdownLinkStyle ? LinkStyle.Markdown : settings.getLinkStyle();
+    const linkPathStyleParams = settings.buildLinkPathStyleParams(
+      params.shouldForceRelativeLinkPathStyle ? LinkPathStyle.RelativePathToTheSource : settings.getLinkPathStyle()
+    );
+
+    return {
+      fileUrlLinks: settings.shouldNormalizeFileLinks
+        ? {
+          app: this.app,
+          shouldSkipReference,
+          shouldSkipReferencesInHeadings: true,
+          shouldUseAngleBrackets: settings.shouldUseAngleBrackets
+        }
+        : null,
+      gitHubHeadingAnchors: settings.shouldUseGitHubHeadingAnchors
+        ? {
+          app: this.app,
+          referenceConverter: (reference): null | string => {
+            const anchorLink = toGitHubHeadingAnchorLink({
+              app: this.app,
+              linkText: reference.original,
+              targetFile: extractReferenceFile({ app: this.app, reference, sourcePathOrFile: file })
+            });
+            return anchorLink === reference.original ? null : anchorLink;
+          },
+          shouldSkipReference,
+          shouldSkipReferencesInHeadings: true
+        }
+        : null,
+      linkPathStyleParams,
+      linkStyle: {
+        app: this.app,
+        linkStyle,
+        linkStyleProvider: (reference): LinkStyle | null =>
+          getLinkStyleForReference({
+            linkStyle,
+            reference,
+            shouldConvertFrontmatterWikilinksToMarkdown: settings.shouldConvertFrontmatterWikilinksToMarkdown
+          }),
+        newSourcePathOrFile: file,
+        // A link whose target `excludeLinkTargetPaths` matches is left as written (issue #45).
+        shouldSkipReference,
+        // A link inside a heading is part of the heading's text, so converting it would change the heading and
+        // break every `#heading` link to it (issue #44). The automatic-conversion probe skips the same links.
+        shouldSkipReferencesInHeadings: true,
+        ...linkPathStyleParams
+      }
+    };
   }
 
   private async getContentLength(file: TFile): Promise<number> {

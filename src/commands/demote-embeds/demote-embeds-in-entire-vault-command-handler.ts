@@ -29,10 +29,18 @@ export class DemoteEmbedsInEntireVaultCommandHandler extends GlobalCommandHandle
   }
 
   protected override async execute(): Promise<void> {
+    const notes = await this.embedDemoter.previewDemotionInFolder({
+      folder: this.app.vault.getRoot()
+    });
+    if (!notes) {
+      return;
+    }
+
     await this.bulkOperationCommitComponent.runBulkOperation({
       operation: async () => {
         await this.embedDemoter.demoteEmbedsInFolder({
-          folder: this.app.vault.getRoot()
+          folder: this.app.vault.getRoot(),
+          notes
         });
       },
       summary: 'Demote embeds to links in entire vault'

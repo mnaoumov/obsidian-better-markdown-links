@@ -30,6 +30,7 @@ vi.mock('@mnaoumov/obsidian-lib/file-system', () => ({
 
 vi.mock('@mnaoumov/obsidian-lib/link', () => ({
   editReferences: vi.fn(),
+  editReferencesInContent: vi.fn(),
   generateMarkdownLink: vi.fn(),
   hasWikilinkSyntax: vi.fn()
 }));
@@ -47,6 +48,7 @@ import {
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import {
   editReferences,
+  editReferencesInContent,
   generateMarkdownLink,
   hasWikilinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
@@ -63,7 +65,10 @@ import {
 } from 'obsidian';
 
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
-import { resolveUnresolvedLinksInFile } from './unresolved-link-resolver.ts';
+import {
+  resolveUnresolvedLinksInContent,
+  resolveUnresolvedLinksInFile
+} from './unresolved-link-resolver.ts';
 
 interface PlatformMock {
   // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- Tests switch the mocked platform and restore it after each case.
@@ -622,5 +627,118 @@ describe('resolveUnresolvedLinksInFile', () => {
       expect(vi.mocked(getAvailablePath)).toHaveBeenCalledWith(context.app, 'Inbox/Some Alias.md');
       expect(context.create).toHaveBeenCalledExactlyOnceWith('Inbox/Some Alias 1.md', '');
     });
+  });
+});
+
+describe('resolveUnresolvedLinksInContent', () => {
+  const PLANNED_LINK = '[Some Alias](<Inbox/Some Alias.md>)';
+
+  interface RunInContentOptions {
+    readonly plannedNotePaths?: Map<string, string>;
+    readonly shouldCreateMissingNotes?: boolean;
+    readonly shouldResolveLinksViaAliases?: boolean;
+  }
+
+  interface RunInContentResult {
+    readonly converter: ((link: Reference) => unknown) | undefined;
+    readonly generatePlannedNoteLink: ReturnType<typeof vi.fn>;
+    readonly plannedNotePaths: Map<string, string>;
+    readonly result: string;
+  }
+
+  async function runInContent(context: CreateContextResult, options: RunInContentOptions = {}): Promise<RunInContentResult> {
+    const plannedNotePaths = options.plannedNotePaths ?? new Map<string, string>();
+    const generatePlannedNoteLink = vi.fn().mockReturnValue(PLANNED_LINK);
+    const result = await resolveUnresolvedLinksInContent({
+      abortSignal: context.abortSignal,
+      app: context.app,
+      content: 'body',
+      file: context.file,
+      generatePlannedNoteLink,
+      plannedNotePaths,
+      shouldCreateMissingNotes: options.shouldCreateMissingNotes ?? true,
+      shouldResolveLinksViaAliases: options.shouldResolveLinksViaAliases ?? false
+    });
+    return {
+      converter: vi.mocked(editReferencesInContent).mock.calls[0]?.[0].referenceConverter,
+      generatePlannedNoteLink,
+      plannedNotePaths,
+      result
+    };
+  }
+
+  beforeEach(() => {
+    vi.mocked(editReferencesInContent).mockResolvedValue('resolved');
+  });
+
+  it('should hand the content to the in-content pass and return its result, skipping links in headings', async () => {
+    const context = createContext();
+
+    const { result } = await runInContent(context);
+
+    expect(result).toBe('resolved');
+    expect(vi.mocked(editReferencesInContent)).toHaveBeenCalledWith(expect.objectContaining({
+      app: context.app,
+      content: 'body',
+      shouldSkipReferencesInHeadings: true
+    }));
+    expect(vi.mocked(editReferences)).not.toHaveBeenCalled();
+  });
+
+  it('should plan a missing note at the path the real run would create, without creating it', async () => {
+    const context = createContext();
+    const link = createLink('[[Some Alias]]', 'Some Alias');
+
+    const { converter, generatePlannedNoteLink, plannedNotePaths } = await runInContent(context);
+
+    expect(await converter?.(link)).toBe(PLANNED_LINK);
+    expect(generatePlannedNoteLink).toHaveBeenCalledWith({ link, notePath: 'Inbox/Some Alias.md' });
+    expect([...plannedNotePaths]).toEqual([['some alias', 'Inbox/Some Alias.md']]);
+    expect(context.create).not.toHaveBeenCalled();
+    expect(vi.mocked(createFolderSafe)).not.toHaveBeenCalled();
+  });
+
+  it('should point a later link to the same name at the planned note, planning no second one', async () => {
+    const context = createContext({ isNameIndexInstalled: true });
+    const plannedNotePaths = new Map([['some alias', 'Inbox/Some Alias.md']]);
+    const link = createLink('[[some  alias]]');
+    vi.mocked(getLinkpath).mockReturnValue('some  alias');
+
+    const { converter, generatePlannedNoteLink } = await runInContent(context, { plannedNotePaths, shouldResolveLinksViaAliases: true });
+
+    expect(await converter?.(link)).toBe(PLANNED_LINK);
+    expect(generatePlannedNoteLink).toHaveBeenCalledWith({ link, notePath: 'Inbox/Some Alias.md' });
+    expect(context.getPathsByNameSafe).not.toHaveBeenCalled();
+    expect(plannedNotePaths.size).toBe(1);
+  });
+
+  it('should plan nothing for a name with no legal file name', async () => {
+    const context = createContext();
+    vi.mocked(getLinkpath).mockReturnValue('?*');
+
+    const { converter, plannedNotePaths } = await runInContent(context);
+
+    expect(await converter?.(createLink('[[?*]]'))).toBeNull();
+    expect(plannedNotePaths.size).toBe(0);
+  });
+
+  it('should plan nothing when missing notes are not to be created', async () => {
+    const context = createContext();
+
+    const { converter, plannedNotePaths } = await runInContent(context, { shouldCreateMissingNotes: false });
+
+    expect(await converter?.(createLink('[[Some Alias]]'))).toBeNull();
+    expect(plannedNotePaths.size).toBe(0);
+  });
+
+  it('should resolve a link by alias exactly as the real run does', async () => {
+    const context = createContext();
+    const realNote = createFile('Real Note.md', 'Some Alias');
+    context.markdownFiles.push(realNote);
+
+    const { converter, generatePlannedNoteLink } = await runInContent(context, { shouldResolveLinksViaAliases: true });
+
+    expect(await converter?.(createLink('[[Some Alias]]'))).toBe(GENERATED_LINK);
+    expect(generatePlannedNoteLink).not.toHaveBeenCalled();
   });
 });

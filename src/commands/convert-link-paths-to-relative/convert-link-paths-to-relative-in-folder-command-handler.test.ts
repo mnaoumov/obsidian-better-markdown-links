@@ -13,6 +13,7 @@ import type { DisposableEx } from '@mnaoumov/typescript-lib/disposable';
 import type {
   App as AppOriginal,
   Menu as MenuOriginal,
+  TFile,
   TFolder as TFolderOriginal
 } from 'obsidian';
 
@@ -37,9 +38,12 @@ import { ConvertLinkPathsToRelativeInFolderCommandHandler } from './convert-link
 
 let app: AppOriginal;
 
+const PLANNED_NOTES: readonly TFile[] = [strictProxy<TFile>({ path: 'planned.md' })];
+
 describe('ConvertLinkPathsToRelativeInFolderCommandHandler', () => {
   let activeFolder: TFolderOriginal;
   let convertLinksInFolder: ReturnType<typeof vi.fn<LinkConverter['convertLinksInFolder']>>;
+  let previewConversionInFolder: ReturnType<typeof vi.fn<LinkConverter['previewConversionInFolder']>>;
   let fileMenuHandlers: FileMenuEventHandler[];
   let handler: ConvertLinkPathsToRelativeInFolderCommandHandler;
   let runBulkOperation: ReturnType<typeof vi.fn<BulkOperationCommitComponent['runBulkOperation']>>;
@@ -48,7 +52,8 @@ describe('ConvertLinkPathsToRelativeInFolderCommandHandler', () => {
     vi.clearAllMocks();
     app = App.createConfigured__({ files: { 'some/folder/note.md': '' } }).asOriginalType__();
     convertLinksInFolder = vi.fn<LinkConverter['convertLinksInFolder']>().mockResolvedValue(undefined);
-    const linkConverter = strictProxy<LinkConverter>({ convertLinksInFolder });
+    previewConversionInFolder = vi.fn<LinkConverter['previewConversionInFolder']>().mockResolvedValue(PLANNED_NOTES);
+    const linkConverter = strictProxy<LinkConverter>({ convertLinksInFolder, previewConversionInFolder });
     runBulkOperation = vi.fn<BulkOperationCommitComponent['runBulkOperation']>(async (params) => await params.operation());
     const bulkOperationCommitComponent = strictProxy<BulkOperationCommitComponent>({ runBulkOperation: castTo(runBulkOperation) });
     handler = new ConvertLinkPathsToRelativeInFolderCommandHandler({ bulkOperationCommitComponent, linkConverter });
@@ -91,13 +96,30 @@ describe('ConvertLinkPathsToRelativeInFolderCommandHandler', () => {
     handler.buildCommand().checkCallback?.(false);
 
     await vi.waitFor(() => {
+      expect(previewConversionInFolder).toHaveBeenCalledExactlyOnceWith({
+        commandName: 'Convert link paths to relative',
+        folder: activeFolder,
+        shouldForceRelativeLinkPathStyle: true,
+        shouldResolveUnresolvedLinks: true
+      });
       expect(convertLinksInFolder).toHaveBeenCalledExactlyOnceWith({
         folder: activeFolder,
+        notes: PLANNED_NOTES,
         shouldForceRelativeLinkPathStyle: true,
         shouldResolveUnresolvedLinks: true
       });
       expect(runBulkOperation).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ summary: 'Convert link paths to relative in some/folder' }));
     });
+  });
+  it('should run nothing when the preview is cancelled', async () => {
+    previewConversionInFolder.mockResolvedValue(null);
+    handler.buildCommand().checkCallback?.(false);
+
+    await vi.waitFor(() => {
+      expect(previewConversionInFolder).toHaveBeenCalledOnce();
+    });
+    expect(convertLinksInFolder).not.toHaveBeenCalled();
+    expect(runBulkOperation).not.toHaveBeenCalled();
   });
 
   it('should always allow executing for a folder', () => {
