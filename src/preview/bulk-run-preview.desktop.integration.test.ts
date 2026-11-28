@@ -113,7 +113,8 @@ describe('bulk-run preview (Desktop)', () => {
     const result = await runPreviewScenario(false);
 
     expect(result.sourceContentWhilePreviewing).toBe(SOURCE_CONTENT);
-    expect(result.previewedChanges.map((change) => change.before)).toEqual(['[[target]]', `[[${MISSING_NOTE_NAME}]]`]);
+    // Adjacent changed lines form one hunk, so the lines are compared, not the hunks.
+    expect(result.previewedChanges.flatMap((change) => change.before.split('\n'))).toEqual(['[[target]]', `[[${MISSING_NOTE_NAME}]]`]);
     expect(result.previewedCreatedNotes).toEqual([MISSING_NOTE_PATH]);
     expect(result.sourceContent).toBe(SOURCE_CONTENT);
     expect(result.isMissingNoteCreated).toBe(false);
@@ -126,7 +127,7 @@ describe('bulk-run preview (Desktop)', () => {
     expect(result.isMissingNoteCreated).toBe(true);
     const writtenLines = result.sourceContent.split('\n');
     expect(writtenLines[0]).toBe('Intro');
-    expect(writtenLines.slice(1, 3)).toEqual(result.previewedChanges.map((change) => change.after));
+    expect(writtenLines.slice(1, 3)).toEqual(result.previewedChanges.flatMap((change) => change.after.split('\n')));
     expect(writtenLines[1]).toContain('[target](');
   });
 });
