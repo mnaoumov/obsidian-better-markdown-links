@@ -39,6 +39,23 @@ Manual equivalent: run **`Better Markdown Links`: Convert links in current file*
 
 Each link snaps into the readable form shown in [01 Angle bracket links](<./01 Angle bracket links.md>) and [02 Relative links](<./02 Relative links.md>). Press the first button again to get the messy note back and try a different setting.
 
+### Preview a folder or vault run
+
+A folder or whole-vault run can rewrite thousands of links at once, so before it writes anything it shows what it would do: every note it would rewrite, each changed line before and after, and the notes it would create for links that do not resolve. Nothing is written until you press the button that runs it, and then only the notes the preview listed; **Cancel** leaves the vault exactly as it was. The preview reads every note in the folder first, so it is the same on desktop and on mobile, where no `git` commit can undo a run afterwards.
+
+Reset the messy note with the first button above, then:
+
+```code-button
+---
+caption: Convert links in the current folder
+---
+require('/demoSetup.ts').convertLinksInCurrentFolder(app);
+```
+
+Manual equivalent: run **`Better Markdown Links`: Convert links in current folder** from the Command Palette.
+
+The **Should preview bulk conversions** setting (`shouldPreviewBulkConversions`, on by default) turns the preview off, for a vault whose runs you would rather start at once. The convert-to-Markdown, convert-paths-to-relative and demote-embeds runs over a folder or the vault preview the same way.
+
 ## Automatically
 
 The **Convert links** setting (`linkConversionMode`) controls whether conversion also happens without a command. Each option is cumulative - it includes every option above it:

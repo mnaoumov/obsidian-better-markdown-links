@@ -13,6 +13,7 @@ import type { DisposableEx } from '@mnaoumov/typescript-lib/disposable';
 import type {
   App as AppOriginal,
   Menu as MenuOriginal,
+  TFile,
   TFolder as TFolderOriginal
 } from 'obsidian';
 
@@ -36,8 +37,11 @@ import { ConvertLinksInFolderCommandHandler } from './convert-links-in-folder-co
 
 let app: AppOriginal;
 
+const PLANNED_NOTES: readonly TFile[] = [strictProxy<TFile>({ path: 'planned.md' })];
+
 describe('ConvertLinksInFolderCommandHandler', () => {
   let convertLinksInFolder: ReturnType<typeof vi.fn<LinkConverter['convertLinksInFolder']>>;
+  let previewConversionInFolder: ReturnType<typeof vi.fn<LinkConverter['previewConversionInFolder']>>;
   let fileMenuHandlers: FileMenuEventHandler[];
   let handler: ConvertLinksInFolderCommandHandler;
   let runBulkOperation: ReturnType<typeof vi.fn<BulkOperationCommitComponent['runBulkOperation']>>;
@@ -46,7 +50,8 @@ describe('ConvertLinksInFolderCommandHandler', () => {
     vi.clearAllMocks();
     app = App.createConfigured__().asOriginalType__();
     convertLinksInFolder = vi.fn<LinkConverter['convertLinksInFolder']>().mockResolvedValue(undefined);
-    const linkConverter = strictProxy<LinkConverter>({ convertLinksInFolder });
+    previewConversionInFolder = vi.fn<LinkConverter['previewConversionInFolder']>().mockResolvedValue(PLANNED_NOTES);
+    const linkConverter = strictProxy<LinkConverter>({ convertLinksInFolder, previewConversionInFolder });
     runBulkOperation = vi.fn<BulkOperationCommitComponent['runBulkOperation']>(async (params) => await params.operation());
     const bulkOperationCommitComponent = strictProxy<BulkOperationCommitComponent>({ runBulkOperation: castTo(runBulkOperation) });
     handler = new ConvertLinksInFolderCommandHandler({ bulkOperationCommitComponent, linkConverter });
@@ -128,9 +133,37 @@ describe('ConvertLinksInFolderCommandHandler', () => {
     fileMenuHandlers[0]?.(menu, folder, 'file-explorer-context-menu');
 
     await vi.waitFor(() => {
-      expect(convertLinksInFolder).toHaveBeenCalledExactlyOnceWith({ folder, shouldResolveUnresolvedLinks: true });
+      expect(previewConversionInFolder).toHaveBeenCalledExactlyOnceWith({ commandName: 'Convert links', folder, shouldResolveUnresolvedLinks: true });
+      expect(convertLinksInFolder).toHaveBeenCalledExactlyOnceWith({ folder, notes: PLANNED_NOTES, shouldResolveUnresolvedLinks: true });
       expect(runBulkOperation).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ summary: 'Convert links in some/folder' }));
     });
+  });
+  it('should run nothing when the preview is cancelled', async () => {
+    previewConversionInFolder.mockResolvedValue(null);
+    const folder = createFolder();
+    const menu = strictProxy<MenuOriginal>({ setSectionSubmenu: vi.fn() });
+    const addItem = vi.fn((callback: (item: unknown) => void) => {
+      const item = {
+        onClick: vi.fn((clickCallback: () => void) => {
+          clickCallback();
+          return item;
+        }),
+        setIcon: vi.fn().mockReturnThis(),
+        setSection: vi.fn().mockReturnThis(),
+        setTitle: vi.fn().mockReturnThis()
+      };
+      callback(item);
+      return menu;
+    });
+    Object.assign(menu, { addItem });
+
+    fileMenuHandlers[0]?.(menu, folder, 'file-explorer-context-menu');
+
+    await vi.waitFor(() => {
+      expect(previewConversionInFolder).toHaveBeenCalledOnce();
+    });
+    expect(convertLinksInFolder).not.toHaveBeenCalled();
+    expect(runBulkOperation).not.toHaveBeenCalled();
   });
 
   function createFolder(): TFolderOriginal {

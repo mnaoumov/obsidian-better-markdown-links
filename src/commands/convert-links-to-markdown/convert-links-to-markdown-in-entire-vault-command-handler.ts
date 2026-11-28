@@ -33,10 +33,21 @@ export class ConvertLinksToMarkdownInEntireVaultCommandHandler extends GlobalCom
   }
 
   protected override async execute(): Promise<void> {
+    const notes = await this.linkConverter.previewConversionInFolder({
+      commandName: 'Convert links to Markdown',
+      folder: this.app.vault.getRoot(),
+      shouldForceMarkdownLinkStyle: true,
+      shouldResolveUnresolvedLinks: true
+    });
+    if (!notes) {
+      return;
+    }
+
     await this.bulkOperationCommitComponent.runBulkOperation({
       operation: async () => {
         await this.linkConverter.convertLinksInFolder({
           folder: this.app.vault.getRoot(),
+          notes,
           shouldForceMarkdownLinkStyle: true,
           shouldResolveUnresolvedLinks: true
         });

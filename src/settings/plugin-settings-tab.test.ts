@@ -52,6 +52,7 @@ const EXPECTED_BOUND_PROPERTIES = [
   'shouldAppendFileNameWhenDemotingEmbeds',
   'shouldResolveLinksViaAliases',
   'shouldCreateMissingNotes',
+  'shouldPreviewBulkConversions',
   'shouldCommitBulkOperations',
   'includePaths',
   'excludePaths',

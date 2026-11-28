@@ -14,6 +14,7 @@ import type {
 
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
+import { Platform } from 'obsidian';
 import {
   beforeEach,
   describe,
@@ -35,7 +36,9 @@ vi.mock('@mnaoumov/obsidian-lib/file-system', () => ({
 
 vi.mock('@mnaoumov/obsidian-lib/link', () => ({
   editReferences: vi.fn(),
+  editReferencesInContent: vi.fn(),
   extractReferenceFile: vi.fn(),
+  generateMarkdownLink: vi.fn(),
   // `LinkPathStyle` and `LinkStyle` are real value imports in the converter now, so the mock has to carry
   // them.
   LinkPathStyle: {
@@ -50,8 +53,14 @@ vi.mock('@mnaoumov/obsidian-lib/link', () => ({
     PreserveExisting: 'PreserveExisting',
     Wikilink: 'Wikilink'
   },
+  updateFileUrlLinksInContent: vi.fn(),
   updateFileUrlLinksInFile: vi.fn(),
+  updateReferencesInContent: vi.fn(),
   updateReferencesInFile: vi.fn()
+}));
+
+vi.mock('../preview/bulk-run-preview.ts', () => ({
+  previewBulkRun: vi.fn()
 }));
 
 vi.mock('../github-heading-anchors/github-heading-anchor-link.ts', () => ({
@@ -79,6 +88,7 @@ vi.mock('@mnaoumov/obsidian-lib/vault', () => ({
 }));
 
 vi.mock('./unresolved-link-resolver.ts', () => ({
+  resolveUnresolvedLinksInContent: vi.fn(),
   resolveUnresolvedLinksInFile: vi.fn()
 }));
 
@@ -87,8 +97,12 @@ import { getMarkdownFiles } from '@mnaoumov/obsidian-lib/file-system';
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import {
   editReferences,
+  editReferencesInContent,
   extractReferenceFile,
+  generateMarkdownLink,
+  updateFileUrlLinksInContent,
   updateFileUrlLinksInFile,
+  updateReferencesInContent,
   updateReferencesInFile
 } from '@mnaoumov/obsidian-lib/link';
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
@@ -103,20 +117,27 @@ import { abortSignalAny } from '@mnaoumov/typescript-lib/abort-controller';
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import { toGitHubHeadingAnchorLink } from '../github-heading-anchors/github-heading-anchor-link.ts';
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+import { previewBulkRun } from '../preview/bulk-run-preview.ts';
+// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import { getLinkStyleForReference } from './frontmatter-wikilink-style.ts';
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import { LinkConverter } from './link-converter.ts';
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import { getLinkTargetExclusionPredicate } from './link-target-exclusion.ts';
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
-import { resolveUnresolvedLinksInFile } from './unresolved-link-resolver.ts';
+import {
+  resolveUnresolvedLinksInContent,
+  resolveUnresolvedLinksInFile
+} from './unresolved-link-resolver.ts';
 
 const LINK_STYLE = castTo<LinkStyle>('ObsidianSettingsDefault');
 const LINK_PATH_STYLE = castTo<LinkPathStyle>('ObsidianSettingsDefault');
 
 interface CreateConverterOptions {
+  readonly shouldCommitBulkOperations?: boolean;
   readonly shouldCreateMissingNotes?: boolean;
   readonly shouldNormalizeFileLinks?: boolean;
+  readonly shouldPreviewBulkConversions?: boolean;
   readonly shouldResolveLinksViaAliases?: boolean;
   readonly shouldUseGitHubHeadingAnchors?: boolean;
 }
@@ -155,9 +176,11 @@ function createConverter(options: CreateConverterOptions = {}): CreateConverterR
     getLinkPathStyle,
     getLinkStyle,
     isPathIgnored,
+    shouldCommitBulkOperations: options.shouldCommitBulkOperations ?? false,
     shouldConvertFrontmatterWikilinksToMarkdown: false,
     shouldCreateMissingNotes: options.shouldCreateMissingNotes ?? false,
     shouldNormalizeFileLinks: options.shouldNormalizeFileLinks ?? true,
+    shouldPreviewBulkConversions: options.shouldPreviewBulkConversions ?? true,
     shouldResolveLinksViaAliases: options.shouldResolveLinksViaAliases ?? false,
     shouldUseAngleBrackets: true,
     shouldUseGitHubHeadingAnchors: options.shouldUseGitHubHeadingAnchors ?? false
@@ -601,7 +624,7 @@ describe('LinkConverter', () => {
         const changedReference = strictProxy<Reference>({ link: 'target.md#My Heading', original: '[x](<target.md#My Heading>)' });
         const unchangedReference = strictProxy<Reference>({ link: 'target.md', original: '[x](target.md)' });
         expect(params?.referenceConverter(changedReference)).toBe('[x](<target.md#my-heading>)');
-        expect(params?.referenceConverter(unchangedReference)).toBeUndefined();
+        expect(params?.referenceConverter(unchangedReference)).toBeNull();
         expect(vi.mocked(toGitHubHeadingAnchorLink)).toHaveBeenCalledWith({
           app: context.app,
           linkText: '[x](<target.md#My Heading>)',
@@ -699,6 +722,160 @@ describe('LinkConverter', () => {
 
       expect(vi.mocked(updateReferencesInFile)).toHaveBeenCalledOnce();
       expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].newSourcePathOrFile).toBe(file);
+    });
+    it('should convert only the notes a preview narrowed the run to', async () => {
+      const context = createConverter();
+      const folder = strictProxy<TFolder>({ path: 'sub' });
+      const file = createFile('sub/planned.md');
+
+      await context.converter.convertLinksInFolder({ folder, notes: [file] });
+
+      expect(vi.mocked(loop).mock.calls[0]?.[0].items).toEqual([file]);
+      expect(vi.mocked(getMarkdownFiles)).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('convertLinksInContent', () => {
+    beforeEach(() => {
+      vi.mocked(resolveUnresolvedLinksInContent).mockImplementation(({ content }) => Promise.resolve(`${content}|resolved`));
+      vi.mocked(updateReferencesInContent).mockImplementation(({ content }) => Promise.resolve(`${content}|styled`));
+      vi.mocked(editReferencesInContent).mockImplementation(({ content }) => Promise.resolve(`${content}|anchored`));
+      vi.mocked(updateFileUrlLinksInContent).mockImplementation(({ content }) => Promise.resolve(`${content}|file-urls`));
+    });
+
+    it('should leave an excluded note unchanged, as the folder run skips it', async () => {
+      const context = createConverter();
+      context.isPathIgnored.mockReturnValue(true);
+
+      const content = await context.converter.convertLinksInContent({
+        content: 'body',
+        file: createFile('excluded.md'),
+        plannedNotePaths: new Map()
+      });
+
+      expect(content).toBe('body');
+      expect(vi.mocked(updateReferencesInContent)).not.toHaveBeenCalled();
+    });
+
+    it('should run every pass of the real run, in its order, over the previous pass\'s output', async () => {
+      const context = createConverter({ shouldCreateMissingNotes: true, shouldUseGitHubHeadingAnchors: true });
+      const file = createFile('note.md');
+      const plannedNotePaths = new Map<string, string>();
+
+      const content = await context.converter.convertLinksInContent({
+        content: 'body',
+        file,
+        plannedNotePaths,
+        shouldResolveUnresolvedLinks: true
+      });
+
+      expect(content).toBe('body|resolved|styled|anchored|file-urls');
+      expect(vi.mocked(resolveUnresolvedLinksInContent)).toHaveBeenCalledWith(expect.objectContaining({
+        content: 'body',
+        file,
+        plannedNotePaths,
+        shouldCreateMissingNotes: true,
+        shouldResolveLinksViaAliases: false
+      }));
+      expect(vi.mocked(updateReferencesInContent)).toHaveBeenCalledWith(expect.objectContaining({
+        content: 'body|resolved',
+        linkPathStyle: LINK_PATH_STYLE,
+        linkStyle: LINK_STYLE,
+        newSourcePathOrFile: file,
+        shouldSkipReferencesInHeadings: true
+      }));
+      expect(vi.mocked(editReferencesInContent)).toHaveBeenCalledWith(expect.objectContaining({ content: 'body|resolved|styled' }));
+      expect(vi.mocked(updateFileUrlLinksInContent)).toHaveBeenCalledWith(expect.objectContaining({
+        content: 'body|resolved|styled|anchored',
+        shouldUseAngleBrackets: true
+      }));
+    });
+
+    it('should skip the passes the settings and the command switch off', async () => {
+      const context = createConverter({ shouldCreateMissingNotes: true, shouldNormalizeFileLinks: false });
+
+      const content = await context.converter.convertLinksInContent({
+        content: 'body',
+        file: createFile('note.md'),
+        plannedNotePaths: new Map()
+      });
+
+      expect(content).toBe('body|styled');
+      expect(vi.mocked(resolveUnresolvedLinksInContent)).not.toHaveBeenCalled();
+      expect(vi.mocked(editReferencesInContent)).not.toHaveBeenCalled();
+      expect(vi.mocked(updateFileUrlLinksInContent)).not.toHaveBeenCalled();
+    });
+
+    it('should write a link to a planned note in the run\'s final style', async () => {
+      const context = createConverter({ shouldCreateMissingNotes: true });
+      const file = createFile('note.md');
+      const link = strictProxy<Reference>({ displayText: 'Missing', original: '[[Missing]]' });
+      vi.mocked(generateMarkdownLink).mockReturnValue('[Missing](<Missing.md>)');
+      vi.mocked(getLinkStyleForReference).mockReturnValueOnce(castTo<LinkStyle>('Markdown')).mockReturnValueOnce(null);
+
+      await context.converter.convertLinksInContent({
+        content: 'body',
+        file,
+        plannedNotePaths: new Map(),
+        shouldForceMarkdownLinkStyle: true,
+        shouldResolveUnresolvedLinks: true
+      });
+
+      const generatePlannedNoteLink = vi.mocked(resolveUnresolvedLinksInContent).mock.calls[0]?.[0].generatePlannedNoteLink;
+      expect(generatePlannedNoteLink?.({ link, notePath: 'Missing.md' })).toBe('[Missing](<Missing.md>)');
+      expect(vi.mocked(generateMarkdownLink)).toHaveBeenLastCalledWith({
+        alias: 'Missing',
+        app: context.app,
+        isNonExistingFileAllowed: true,
+        linkPathStyle: LINK_PATH_STYLE,
+        linkStyle: 'Markdown',
+        originalLink: '[[Missing]]',
+        sourcePathOrFile: file,
+        targetPathOrFile: 'Missing.md'
+      });
+
+      const linkWithoutDisplayText = castTo<Reference>({ displayText: undefined, original: '[[Missing]]' });
+      generatePlannedNoteLink?.({ link: linkWithoutDisplayText, notePath: 'Missing.md' });
+      expect(vi.mocked(generateMarkdownLink).mock.lastCall?.[0].linkStyle).toBeUndefined();
+      expect(vi.mocked(generateMarkdownLink).mock.lastCall?.[0].alias).toBe('');
+    });
+  });
+
+  describe('previewConversionInFolder', () => {
+    it('should preview the run with the command\'s flags, through the dry run', async () => {
+      const context = createConverter({ shouldCommitBulkOperations: true, shouldNormalizeFileLinks: false, shouldPreviewBulkConversions: false });
+      const folder = strictProxy<TFolder>({ path: 'sub' });
+      const file = createFile('sub/note.md');
+      const notes = [file];
+      vi.mocked(previewBulkRun).mockResolvedValue(notes);
+      vi.mocked(updateReferencesInContent).mockResolvedValue('converted');
+
+      const result = await context.converter.previewConversionInFolder({
+        commandName: 'Convert links to Markdown',
+        folder,
+        shouldForceMarkdownLinkStyle: true
+      });
+
+      expect(result).toBe(notes);
+      const params = vi.mocked(previewBulkRun).mock.calls[0]?.[0];
+      expect(params).toMatchObject({
+        app: context.app,
+        commandName: 'Convert links to Markdown',
+        folder,
+        isCommitted: Platform.isDesktop,
+        isPreviewEnabled: false,
+        pluginNoticeComponent: context.pluginNoticeComponent
+      });
+      expect(await params?.transform({ content: 'body', file })).toBe('converted');
+      expect(vi.mocked(updateReferencesInContent)).toHaveBeenCalledWith(expect.objectContaining({ content: 'body', linkStyle: 'Markdown' }));
+    });
+
+    it('should not call the run committed when commits are off', async () => {
+      const context = createConverter();
+      vi.mocked(previewBulkRun).mockResolvedValue(null);
+
+      expect(await context.converter.previewConversionInFolder({ commandName: 'Convert links', folder: strictProxy<TFolder>({ path: 'sub' }) })).toBeNull();
+      expect(vi.mocked(previewBulkRun).mock.calls[0]?.[0].isCommitted).toBe(false);
     });
   });
 });

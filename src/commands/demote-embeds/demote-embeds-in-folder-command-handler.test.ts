@@ -13,6 +13,7 @@ import type { DisposableEx } from '@mnaoumov/typescript-lib/disposable';
 import type {
   App as AppOriginal,
   Menu as MenuOriginal,
+  TFile,
   TFolder as TFolderOriginal
 } from 'obsidian';
 
@@ -36,8 +37,11 @@ import { DemoteEmbedsInFolderCommandHandler } from './demote-embeds-in-folder-co
 
 let app: AppOriginal;
 
+const PLANNED_NOTES: readonly TFile[] = [strictProxy<TFile>({ path: 'planned.md' })];
+
 describe('DemoteEmbedsInFolderCommandHandler', () => {
   let demoteEmbedsInFolder: ReturnType<typeof vi.fn<EmbedDemoter['demoteEmbedsInFolder']>>;
+  let previewDemotionInFolder: ReturnType<typeof vi.fn<EmbedDemoter['previewDemotionInFolder']>>;
   let fileMenuHandlers: FileMenuEventHandler[];
   let handler: DemoteEmbedsInFolderCommandHandler;
   let runBulkOperation: ReturnType<typeof vi.fn<BulkOperationCommitComponent['runBulkOperation']>>;
@@ -46,7 +50,8 @@ describe('DemoteEmbedsInFolderCommandHandler', () => {
     vi.clearAllMocks();
     app = App.createConfigured__().asOriginalType__();
     demoteEmbedsInFolder = vi.fn<EmbedDemoter['demoteEmbedsInFolder']>().mockResolvedValue(undefined);
-    const embedDemoter = strictProxy<EmbedDemoter>({ demoteEmbedsInFolder });
+    previewDemotionInFolder = vi.fn<EmbedDemoter['previewDemotionInFolder']>().mockResolvedValue(PLANNED_NOTES);
+    const embedDemoter = strictProxy<EmbedDemoter>({ demoteEmbedsInFolder, previewDemotionInFolder });
     runBulkOperation = vi.fn<BulkOperationCommitComponent['runBulkOperation']>(async (params) => await params.operation());
     const bulkOperationCommitComponent = strictProxy<BulkOperationCommitComponent>({ runBulkOperation: castTo(runBulkOperation) });
     handler = new DemoteEmbedsInFolderCommandHandler({ bulkOperationCommitComponent, embedDemoter });
@@ -128,9 +133,37 @@ describe('DemoteEmbedsInFolderCommandHandler', () => {
     fileMenuHandlers[0]?.(menu, folder, 'file-explorer-context-menu');
 
     await vi.waitFor(() => {
-      expect(demoteEmbedsInFolder).toHaveBeenCalledExactlyOnceWith({ folder });
+      expect(previewDemotionInFolder).toHaveBeenCalledExactlyOnceWith({ folder });
+      expect(demoteEmbedsInFolder).toHaveBeenCalledExactlyOnceWith({ folder, notes: PLANNED_NOTES });
       expect(runBulkOperation).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ summary: 'Demote embeds to links in some/folder' }));
     });
+  });
+  it('should run nothing when the preview is cancelled', async () => {
+    previewDemotionInFolder.mockResolvedValue(null);
+    const folder = createFolder();
+    const menu = strictProxy<MenuOriginal>({ setSectionSubmenu: vi.fn() });
+    const addItem = vi.fn((callback: (item: unknown) => void) => {
+      const item = {
+        onClick: vi.fn((clickCallback: () => void) => {
+          clickCallback();
+          return item;
+        }),
+        setIcon: vi.fn().mockReturnThis(),
+        setSection: vi.fn().mockReturnThis(),
+        setTitle: vi.fn().mockReturnThis()
+      };
+      callback(item);
+      return menu;
+    });
+    Object.assign(menu, { addItem });
+
+    fileMenuHandlers[0]?.(menu, folder, 'file-explorer-context-menu');
+
+    await vi.waitFor(() => {
+      expect(previewDemotionInFolder).toHaveBeenCalledOnce();
+    });
+    expect(demoteEmbedsInFolder).not.toHaveBeenCalled();
+    expect(runBulkOperation).not.toHaveBeenCalled();
   });
 
   function createFolder(): TFolderOriginal {

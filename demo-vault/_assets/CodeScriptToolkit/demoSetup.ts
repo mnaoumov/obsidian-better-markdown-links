@@ -76,6 +76,16 @@ export function convertLinksInCurrentFile(app: App): void {
 }
 
 /**
+ * Runs the convert command on the active note's folder, which shows the preview of the run first while the
+ * **Should preview bulk conversions** setting is on.
+ *
+ * Manual equivalent: **`Better Markdown Links`: Convert links in current folder** in the Command Palette.
+ */
+export function convertLinksInCurrentFolder(app: App): void {
+  app.commands.executeCommandById(`${PLUGIN_ID}:convert-links-in-current-folder`);
+}
+
+/**
  * Creates (or restores) a note full of unconverted links and opens it.
  *
  * The walkthrough used to say "add a messy link by hand", which meant knowing what a messy link looks

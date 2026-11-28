@@ -10,6 +10,7 @@ import type {
 
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
+import { Platform } from 'obsidian';
 import {
   beforeEach,
   describe,
@@ -31,6 +32,7 @@ vi.mock('@mnaoumov/obsidian-lib/file-system', () => ({
 
 vi.mock('@mnaoumov/obsidian-lib/link', () => ({
   editReferences: vi.fn(),
+  editReferencesInContent: vi.fn(),
   extractReferenceFile: vi.fn(),
   generateMarkdownLink: vi.fn(),
   hasEmbedSyntax: vi.fn()
@@ -48,11 +50,16 @@ vi.mock('@mnaoumov/obsidian-lib/modals/confirm', () => ({
   confirm: vi.fn()
 }));
 
+vi.mock('../preview/bulk-run-preview.ts', () => ({
+  previewBulkRun: vi.fn()
+}));
+
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import { getMarkdownFiles } from '@mnaoumov/obsidian-lib/file-system';
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import {
   editReferences,
+  editReferencesInContent,
   extractReferenceFile,
   generateMarkdownLink,
   hasEmbedSyntax
@@ -65,6 +72,8 @@ import { confirm } from '@mnaoumov/obsidian-lib/modals/confirm';
 import { abortSignalAny } from '@mnaoumov/typescript-lib/abort-controller';
 
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+import { previewBulkRun } from '../preview/bulk-run-preview.ts';
+// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import { EmbedDemoter } from './embed-demoter.ts';
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import { getLinkTargetExclusionPredicate } from './link-target-exclusion.ts';
@@ -73,6 +82,7 @@ const GENERATED_LINK = '[Diagram](<Materials/Diagram.png>)';
 
 interface CreateDemoterOptions {
   readonly shouldAppendFileNameWhenDemotingEmbeds?: boolean;
+  readonly shouldCommitBulkOperations?: boolean;
 }
 
 interface CreateDemoterResult {
@@ -92,7 +102,9 @@ function createDemoter(options: CreateDemoterOptions = {}): CreateDemoterResult 
   const settings = strictProxy<PluginSettings>({
     isPathIgnored,
     shouldAppendFileNameWhenDemotingEmbeds: options.shouldAppendFileNameWhenDemotingEmbeds ?? false,
-    shouldConvertFrontmatterWikilinksToMarkdown: false
+    shouldCommitBulkOperations: options.shouldCommitBulkOperations ?? false,
+    shouldConvertFrontmatterWikilinksToMarkdown: false,
+    shouldPreviewBulkConversions: true
   });
   const pluginSettingsComponent = strictProxy<PluginSettingsComponent>({ settings });
   const pluginNoticeComponent = strictProxy<PluginNoticeComponent>({});
@@ -350,6 +362,60 @@ describe('EmbedDemoter', () => {
 
       expect(vi.mocked(editReferences)).toHaveBeenCalledOnce();
       expect(vi.mocked(editReferences).mock.calls[0]?.[0].pathOrFile).toBe(file);
+    });
+    it('should demote only the notes a preview narrowed the run to', async () => {
+      const context = createDemoter();
+      const file = createFile('sub/planned.md');
+
+      await context.demoter.demoteEmbedsInFolder({ folder: strictProxy<TFolder>({ path: 'sub' }), notes: [file] });
+
+      expect(vi.mocked(loop).mock.calls[0]?.[0].items).toEqual([file]);
+      expect(vi.mocked(getMarkdownFiles)).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('demoteEmbedsInContent', () => {
+    it('should leave an excluded note unchanged, as the folder run skips it', async () => {
+      const context = createDemoter();
+      context.isPathIgnored.mockReturnValue(true);
+
+      expect(await context.demoter.demoteEmbedsInContent({ content: 'body', file: createFile('excluded.md') })).toBe('body');
+      expect(vi.mocked(editReferencesInContent)).not.toHaveBeenCalled();
+    });
+
+    it('should run the real run\'s pass over the content', async () => {
+      const context = createDemoter();
+      const file = createFile('note.md');
+      vi.mocked(editReferencesInContent).mockResolvedValue('demoted');
+
+      expect(await context.demoter.demoteEmbedsInContent({ content: 'body', file })).toBe('demoted');
+      expect(vi.mocked(editReferencesInContent)).toHaveBeenCalledWith(expect.objectContaining({
+        app: context.app,
+        content: 'body',
+        shouldSkipReferencesInHeadings: true
+      }));
+    });
+  });
+
+  describe('previewDemotionInFolder', () => {
+    it('should preview the run through the dry run', async () => {
+      const context = createDemoter({ shouldCommitBulkOperations: true });
+      const folder = strictProxy<TFolder>({ path: 'sub' });
+      const file = createFile('sub/note.md');
+      vi.mocked(previewBulkRun).mockResolvedValue([file]);
+      vi.mocked(editReferencesInContent).mockResolvedValue('demoted');
+
+      expect(await context.demoter.previewDemotionInFolder({ folder })).toEqual([file]);
+
+      const params = vi.mocked(previewBulkRun).mock.calls[0]?.[0];
+      expect(params).toMatchObject({
+        app: context.app,
+        commandName: 'Demote embeds',
+        folder,
+        isCommitted: Platform.isDesktop,
+        isPreviewEnabled: true
+      });
+      expect(await params?.transform({ content: 'body', file })).toBe('demoted');
     });
   });
 });

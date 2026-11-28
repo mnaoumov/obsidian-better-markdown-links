@@ -34,10 +34,20 @@ export class ConvertLinksInFolderCommandHandler extends FolderCommandHandler {
   }
 
   protected override async executeFolder(folder: TFolder): Promise<void> {
+    const notes = await this.linkConverter.previewConversionInFolder({
+      commandName: 'Convert links',
+      folder,
+      shouldResolveUnresolvedLinks: true
+    });
+    if (!notes) {
+      return;
+    }
+
     await this.bulkOperationCommitComponent.runBulkOperation({
       operation: async () => {
         await this.linkConverter.convertLinksInFolder({
           folder,
+          notes,
           shouldResolveUnresolvedLinks: true
         });
       },

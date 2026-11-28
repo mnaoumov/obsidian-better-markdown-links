@@ -3,4 +3,130 @@
     height: 6em;
     width: 20em;
   }
+
+  // Adapted from the preview dialog styles of `Embed Link Converter` (MIT, Copyright (c) 2026 rosswang);
+  // see `THIRD-PARTY-NOTICES.md`.
+  // `obsidian-lib`'s modals put their CSS classes on the container, so the width goes on the modal inside it.
+  &-bulk-run-preview {
+    .modal {
+      width: min(90vw, 56em);
+    }
+
+    .summary {
+      margin: 0 0 0.35em;
+      font-weight: var(--font-semibold);
+    }
+
+    .muted {
+      margin: 0 0 0.35em;
+      color: var(--text-muted);
+      font-size: var(--font-ui-smaller);
+    }
+
+    .warning {
+      margin: 0.6em 0;
+      padding: 0.55em 0.7em;
+      border-left: 3px solid var(--text-warning);
+      border-radius: var(--radius-s);
+      background: var(--background-modifier-hover);
+      font-size: var(--font-ui-small);
+    }
+
+    .created-notes {
+      margin: 0.6em 0;
+      font-size: var(--font-ui-small);
+
+      .path {
+        padding-left: 1.4em;
+        font-family: var(--font-monospace);
+        font-size: var(--font-ui-smaller);
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .notes {
+      max-height: min(52vh, 520px);
+      margin: 0.8em 0;
+      padding: 0.3em;
+      overflow-y: auto;
+      border: 1px solid var(--background-modifier-border);
+      border-radius: var(--radius-m);
+    }
+
+    .note {
+      border-bottom: 1px solid var(--background-modifier-border);
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      > summary {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5em;
+        padding: 0.35em 0.4em;
+        border-radius: var(--radius-s);
+        cursor: pointer;
+
+        &:hover {
+          background: var(--background-modifier-hover);
+        }
+      }
+
+      .path {
+        flex: 1 1 auto;
+        font-family: var(--font-monospace);
+        font-size: var(--font-ui-smaller);
+        overflow-wrap: anywhere;
+      }
+
+      .count {
+        flex: 0 0 auto;
+        min-width: 1.6em;
+        padding: 0 0.4em;
+        border-radius: var(--radius-s);
+        background: var(--background-modifier-border);
+        color: var(--text-muted);
+        font-size: var(--font-ui-smaller);
+        text-align: center;
+      }
+    }
+
+    .change {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.45em;
+      padding: 0.25em 0.4em 0.25em 1.4em;
+      font-size: var(--font-ui-smaller);
+
+      .before,
+      .after {
+        padding: 0.1em 0.35em;
+        border-radius: var(--radius-s);
+        font-family: var(--font-monospace);
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      .line-number {
+        color: var(--text-faint);
+      }
+
+      .before {
+        background: var(--background-modifier-error-hover);
+        color: var(--text-muted);
+        text-decoration: line-through;
+        text-decoration-color: var(--text-error);
+      }
+
+      .after {
+        background: var(--background-modifier-success-hover);
+      }
+
+      .arrow {
+        color: var(--text-faint);
+      }
+    }
+  }
 }

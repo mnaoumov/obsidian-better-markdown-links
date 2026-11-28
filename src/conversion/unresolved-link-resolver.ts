@@ -1,5 +1,8 @@
 import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
-import type { EditReferencesParams } from '@mnaoumov/obsidian-lib/link';
+import type {
+  EditReferencesInContentParams,
+  EditReferencesParams
+} from '@mnaoumov/obsidian-lib/link';
 import type { OffsetRange } from '@mnaoumov/obsidian-lib/reference';
 import type { ResourceLockComponent } from '@mnaoumov/obsidian-lib/resource-lock';
 import type {
@@ -14,6 +17,7 @@ import {
 } from '@mnaoumov/obsidian-lib/file-system';
 import {
   editReferences,
+  editReferencesInContent,
   generateMarkdownLink,
   hasWikilinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
@@ -32,6 +36,72 @@ import {
   parseFrontMatterAliases,
   Platform
 } from 'obsidian';
+
+/**
+ * Parameters for {@link ResolveUnresolvedLinksInContentParams.generatePlannedNoteLink}.
+ */
+export interface GeneratePlannedNoteLinkParams {
+  /**
+   * The unresolved wikilink being pointed at the planned note.
+   */
+  readonly link: Reference;
+
+  /**
+   * The path the real run would create the note at.
+   */
+  readonly notePath: string;
+}
+
+/**
+ * Parameters for {@link resolveUnresolvedLinksInContent}.
+ */
+export interface ResolveUnresolvedLinksInContentParams {
+  readonly abortSignal: AbortSignal;
+  readonly app: App;
+
+  /**
+   * The note's content, as the real run would read it.
+   */
+  readonly content: string;
+
+  /**
+   * The note holding the links, which the links resolve against.
+   */
+  readonly file: TFile;
+
+  /**
+   * Generates the link to write for a note that is only planned. The caller writes it in the run's FINAL form,
+   * because the later passes of a dry run cannot resolve a note that does not exist and so leave that link as
+   * this pass wrote it, where the real run converts the link to the note it has just created.
+   */
+  readonly generatePlannedNoteLink: (params: GeneratePlannedNoteLinkParams) => string;
+
+  /**
+   * See {@link ResolveUnresolvedLinksInFileParams.offsetRange}.
+   */
+  readonly offsetRange?: OffsetRange;
+
+  /**
+   * The notes planned so far in this run, keyed by the normalized link name that planned them. Filled by this
+   * function and shared by the caller across every note of the run.
+   */
+  readonly plannedNotePaths: Map<string, string>;
+
+  /**
+   * See {@link ResolveUnresolvedLinksInFileParams.shouldCreateMissingNotes}.
+   */
+  readonly shouldCreateMissingNotes: boolean;
+
+  /**
+   * See {@link ResolveUnresolvedLinksInFileParams.shouldResolveLinksViaAliases}.
+   */
+  readonly shouldResolveLinksViaAliases: boolean;
+
+  /**
+   * See {@link ResolveUnresolvedLinksInFileParams.shouldSkipReference}.
+   */
+  readonly shouldSkipReference?: ((reference: Reference) => boolean) | null;
+}
 
 /**
  * Parameters for {@link resolveUnresolvedLinksInFile}.
@@ -69,11 +139,18 @@ export interface ResolveUnresolvedLinksInFileParams {
 
   /**
    * Leaves a reference alone — neither resolved nor created — when it answers `true`. The
-   * `excludeLinkTargetPaths` predicate, so an excluded `[[missing.base]]` never reaches `createNote`.
+   * `excludeLinkTargetPaths` predicate, so an excluded `[[missing.base]]` never has a note created for it.
    *
    * @default `undefined`, meaning no reference is skipped; `null` means the same.
    */
   readonly shouldSkipReference?: ((reference: Reference) => boolean) | null;
+}
+
+interface GenerateLinkToNoteParams {
+  readonly app: App;
+  readonly file: TFile;
+  readonly link: Reference;
+  readonly target: TFile;
 }
 
 /**
@@ -96,6 +173,74 @@ interface GetPathsByNameWrapper {
    * and spacing, and answers with the vault-relative paths carrying it, unranked and complete.
    */
   readonly getPathsByNameSafe: (name: string) => Promise<string[]>;
+}
+
+interface PlannedNotePaths {
+  readonly generateLink: (link: Reference, notePath: string) => string;
+  readonly paths: ReadonlyMap<string, string>;
+}
+
+interface UnresolvedLinkConverterParams {
+  readonly app: App;
+  readonly file: TFile;
+
+  /**
+   * Creates, or plans, the note a still-unresolved link names, and answers the link to write for it, or `null`
+   * to leave the link alone.
+   */
+  readonly linkToMissingNote: (link: Reference, linkPath: string) => Promise<null | string>;
+
+  /**
+   * The dry run's planned notes, or `null` in the real run, where a created note resolves by itself.
+   */
+  readonly plannedNotePaths: null | PlannedNotePaths;
+
+  readonly shouldCreateMissingNotes: boolean;
+  readonly shouldResolveLinksViaAliases: boolean;
+}
+
+/**
+ * The dry-run twin of {@link resolveUnresolvedLinksInFile}, for the bulk-run preview: the same decisions over
+ * `content`, with nothing written and no note created.
+ *
+ * A note the real run would create is only PLANNED: its path is computed exactly as the real run computes it
+ * and recorded in {@link ResolveUnresolvedLinksInContentParams.plannedNotePaths}, which the caller shares across
+ * every note of the run. A later link to the same name then resolves to that planned note, as it would to the
+ * created one in the real run, and no second note is planned for it.
+ *
+ * @param params - See {@link ResolveUnresolvedLinksInContentParams}.
+ * @returns The content with every resolvable wikilink pointed at its note.
+ */
+export async function resolveUnresolvedLinksInContent(params: ResolveUnresolvedLinksInContentParams): Promise<string> {
+  const { app, file, plannedNotePaths } = params;
+
+  return await editReferencesInContent(normalizeOptionalProperties<EditReferencesInContentParams>({
+    abortSignal: params.abortSignal,
+    app,
+    content: params.content,
+    offsetRange: params.offsetRange,
+    referenceConverter: buildUnresolvedLinkConverter({
+      app,
+      file,
+      linkToMissingNote: (link, linkPath) => {
+        const notePath = getNewNotePath(app, file, linkPath);
+        if (!notePath) {
+          return Promise.resolve(null);
+        }
+
+        plannedNotePaths.set(normalizeLinkName(linkPath), notePath);
+        return Promise.resolve(params.generatePlannedNoteLink({ link, notePath }));
+      },
+      plannedNotePaths: {
+        generateLink: (link, notePath) => params.generatePlannedNoteLink({ link, notePath }),
+        paths: plannedNotePaths
+      },
+      shouldCreateMissingNotes: params.shouldCreateMissingNotes,
+      shouldResolveLinksViaAliases: params.shouldResolveLinksViaAliases
+    }),
+    shouldSkipReference: params.shouldSkipReference,
+    shouldSkipReferencesInHeadings: true
+  }));
 }
 
 /**
@@ -123,77 +268,94 @@ export async function resolveUnresolvedLinksInFile(params: ResolveUnresolvedLink
     offsetRange,
     pluginNoticeComponent,
     resourceLockComponent,
-    shouldCreateMissingNotes,
-    shouldResolveLinksViaAliases,
     shouldSkipReference
   } = params;
 
   abortSignal.throwIfAborted();
 
   // A wikilink inside a heading is part of the heading's text, so resolving it would change the heading and
-  // break every `#heading` link to it (issue #44). Skipping it here also keeps `createNote` from firing for it.
+  // break every `#heading` link to it (issue #44). Skipping it here also keeps a note from being created for it.
 
-  // A range is applied BEFORE `linkConverter` runs, so a wikilink outside the selection never reaches
-  // `createNote` either: the selection bounds the side effect, not only the rewrite.
+  // A range is applied BEFORE `linkConverter` runs, so a wikilink outside the selection never has a note
+  // created for it either: the selection bounds the side effect, not only the rewrite.
   await editReferences(normalizeOptionalProperties<EditReferencesParams>({
     abortSignal,
     app,
     offsetRange,
     pathOrFile: file,
     pluginNoticeComponent,
-    referenceConverter: async (link) => {
-      if (!hasWikilinkSyntax(link.original)) {
-        return;
-      }
+    referenceConverter: buildUnresolvedLinkConverter({
+      app,
+      file,
+      linkToMissingNote: async (link, linkPath) => {
+        const notePath = getNewNotePath(app, file, linkPath);
+        if (!notePath) {
+          return null;
+        }
 
-      const linkPath = getLinkpath(link.link);
-      if (!linkPath || app.metadataCache.getFirstLinkpathDest(linkPath, file.path)) {
-        return;
-      }
-
-      const candidateNotes = shouldResolveLinksViaAliases ? await findNotesByAlias(app, linkPath) : [];
-
-      // Several notes answer to this name, so there is no right answer to write and the link is left
-      // exactly as it is - which preserves the unresolved marker Obsidian is deliberately showing.
-      // Returning HERE rather than falling through as a miss is the load-bearing half: an ambiguous
-      // name is not a missing one, and creating a third note that answers to it would be strictly
-      // worse than the arbitrary pick this replaced.
-      if (candidateNotes.length > 1) {
-        return;
-      }
-
-      let linkedNote = candidateNotes[0] ?? null;
-
-      if (!linkedNote && shouldCreateMissingNotes) {
-        linkedNote = await createNote(app, file, linkPath);
-      }
-
-      return linkedNote
-        ? generateMarkdownLink({
-          alias: link.displayText ?? '',
-          app,
-          originalLink: link.original,
-          sourcePathOrFile: file,
-          targetPathOrFile: linkedNote
-        })
-        : undefined;
-    },
+        await createFolderSafe(app, dirname(notePath));
+        const createdNote = await app.vault.create(notePath, '');
+        return generateLinkToNote({ app, file, link, target: createdNote });
+      },
+      plannedNotePaths: null,
+      shouldCreateMissingNotes: params.shouldCreateMissingNotes,
+      shouldResolveLinksViaAliases: params.shouldResolveLinksViaAliases
+    }),
     resourceLockComponent,
     shouldSkipReference,
     shouldSkipReferencesInHeadings: true
   }));
 }
 
-async function createNote(app: App, sourceFile: TFile, linkPath: string): Promise<null | TFile> {
-  const safeLinkPath = toSafeNotePath(linkPath);
-  if (!safeLinkPath) {
-    return null;
-  }
+/**
+ * The one decision both {@link resolveUnresolvedLinksInFile} and {@link resolveUnresolvedLinksInContent} make per
+ * reference, so the preview cannot disagree with the run about which link is resolved, left alone or created.
+ *
+ * @param params - See {@link UnresolvedLinkConverterParams}.
+ * @returns The `referenceConverter` to hand `editReferences` or `editReferencesInContent`.
+ */
+function buildUnresolvedLinkConverter(params: UnresolvedLinkConverterParams): (link: Reference) => Promise<null | string> {
+  const { app, file, linkToMissingNote, plannedNotePaths, shouldCreateMissingNotes, shouldResolveLinksViaAliases } = params;
 
-  const parentFolder = app.fileManager.getNewFileParent(sourceFile.path);
-  const notePath = getAvailablePath(app, join(parentFolder.path, `${safeLinkPath}.md`));
-  await createFolderSafe(app, dirname(notePath));
-  return await app.vault.create(notePath, '');
+  return async (link) => {
+    if (!hasWikilinkSyntax(link.original)) {
+      return null;
+    }
+
+    const linkPath = getLinkpath(link.link);
+    if (!linkPath || app.metadataCache.getFirstLinkpathDest(linkPath, file.path)) {
+      return null;
+    }
+
+    // In the real run a note created for an earlier link already resolves above, so the dry run looks its
+    // planned notes up at the same point, before the alias lookup.
+    const plannedNotePath = plannedNotePaths?.paths.get(normalizeLinkName(linkPath));
+    if (plannedNotePaths && plannedNotePath !== undefined) {
+      return plannedNotePaths.generateLink(link, plannedNotePath);
+    }
+
+    const candidateNotes = shouldResolveLinksViaAliases ? await findNotesByAlias(app, linkPath) : [];
+
+    // Several notes answer to this name, so there is no right answer to write and the link is left
+    // exactly as it is - which preserves the unresolved marker Obsidian is deliberately showing.
+    // Returning HERE rather than falling through as a miss is the load-bearing half: an ambiguous
+    // name is not a missing one, and creating a third note that answers to it would be strictly
+    // worse than the arbitrary pick this replaced.
+    if (candidateNotes.length > 1) {
+      return null;
+    }
+
+    const linkedNote = candidateNotes[0];
+    if (linkedNote) {
+      return generateLinkToNote({ app, file, link, target: linkedNote });
+    }
+
+    if (!shouldCreateMissingNotes) {
+      return null;
+    }
+
+    return await linkToMissingNote(link, linkPath);
+  };
 }
 
 /**
@@ -213,7 +375,7 @@ async function createNote(app: App, sourceFile: TFile, linkPath: string): Promis
  *
  * The index's answer is taken as final rather than as a first attempt: it knows every name in the
  * vault, so "nothing carries this name" is an answer, and falling back to the walk on a miss would pay
- * the full cost on exactly the links that reach {@link createNote}.
+ * the full cost on exactly the links that create a note.
  */
 async function findNotesByAlias(app: App, linkPath: string): Promise<readonly TFile[]> {
   // eslint-disable-next-line @typescript-eslint/unbound-method -- `getLinkSuggestions` is never called here and never separated from its object: it is read as the function OBJECT the graft hangs off, and what is taken off it is an arrow closure.
@@ -276,11 +438,40 @@ function findNotesByAliasInVault(app: App, linkPath: string): readonly TFile[] {
   return notes;
 }
 
+function generateLinkToNote(params: GenerateLinkToNoteParams): string {
+  return generateMarkdownLink({
+    alias: params.link.displayText ?? '',
+    app: params.app,
+    originalLink: params.link.original,
+    sourcePathOrFile: params.file,
+    targetPathOrFile: params.target
+  });
+}
+
+/**
+ * The path a missing note named by `linkPath` is created at: in the folder Obsidian's own *Default location
+ * for new notes* setting names for `sourceFile`, under a name free in the vault.
+ *
+ * @param app - The Obsidian app.
+ * @param sourceFile - The note holding the link.
+ * @param linkPath - The link's path.
+ * @returns The path, or `null` when nothing of the link path is a legal file name.
+ */
+function getNewNotePath(app: App, sourceFile: TFile, linkPath: string): null | string {
+  const safeLinkPath = toSafeNotePath(linkPath);
+  if (!safeLinkPath) {
+    return null;
+  }
+
+  const parentFolder = app.fileManager.getNewFileParent(sourceFile.path);
+  return getAvailablePath(app, join(parentFolder.path, `${safeLinkPath}.md`));
+}
+
 /**
  * A wikilink's target is not necessarily a legal file name. Obsidian's own forbidden characters cannot
  * reach here (they terminate the link when parsed), but the platform's can, so they are stripped rather
  * than allowed to fail the whole conversion. Folder separators are deliberately preserved: `[[a/b]]`
- * names a note in a subfolder, and {@link createNote} creates that folder.
+ * names a note in a subfolder, and the real run creates that folder.
  */
 function toSafeNotePath(linkPath: string): string {
   const platformForbiddenCharactersRegExp = Platform.isWin ? /[*"\\<>:|?]/g : /\\/g;

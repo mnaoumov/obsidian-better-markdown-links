@@ -35,10 +35,21 @@ export class ConvertLinksToMarkdownInFolderCommandHandler extends FolderCommandH
   }
 
   protected override async executeFolder(folder: TFolder): Promise<void> {
+    const notes = await this.linkConverter.previewConversionInFolder({
+      commandName: 'Convert links to Markdown',
+      folder,
+      shouldForceMarkdownLinkStyle: true,
+      shouldResolveUnresolvedLinks: true
+    });
+    if (!notes) {
+      return;
+    }
+
     await this.bulkOperationCommitComponent.runBulkOperation({
       operation: async () => {
         await this.linkConverter.convertLinksInFolder({
           folder,
+          notes,
           shouldForceMarkdownLinkStyle: true,
           shouldResolveUnresolvedLinks: true
         });
