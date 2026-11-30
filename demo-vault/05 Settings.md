@@ -13,7 +13,7 @@ Open **Settings -> Community plugins -> `Better Markdown Links`** to configure t
 - `linkStyleMode`
   - which link style to write: `PreserveExisting` keeps each link's existing wikilink-vs-markdown style, `ObsidianSettingsDefault` follows Obsidian's **Use `[[Wikilinks]]`** setting, and `Markdown` always writes markdown links whatever that setting says (see [03 Convert links](<./03 Convert links.md>)).
 - `shouldConvertFrontmatterWikilinksToMarkdown`
-  - convert a wikilink in a note's properties to a markdown link too. Off by default, because Obsidian treats a property as a link only when it is a wikilink; turn it on only where another plugin makes markdown links work there (see [03 Convert links](<./03 Convert links.md#wikilinks-in-properties>)).
+  - convert a wikilink in a note's properties to a markdown link too. Off by default, because it rewrites your notes, and Obsidian's Bases on its own reads a markdown link in a property as text; `shouldTreatFrontmatterMarkdownLinksAsLinksInBases` fixes the latter (see [03 Convert links](<./03 Convert links.md#wikilinks-in-properties>)).
 - `linkPathStyleMode`
   - which link path style to write: `ObsidianSettingsDefault` follows Obsidian's **New link format** setting, while `RelativePathToTheSource`, `ShortestPathWhenPossible` and `AbsolutePathInVault` each override it. Outside the default, the two settings above are applied as written rather than copied from the link being replaced (see [03 Convert links](<./03 Convert links.md>)).
 - `shouldNormalizeFileLinks`
@@ -24,6 +24,8 @@ Open **Settings -> Community plugins -> `Better Markdown Links`** to configure t
   - follow, embed and preview a link whose heading part is a `GitHub` anchor when Obsidian itself finds no heading by that text. On by default, and always on while `shouldUseGitHubHeadingAnchors` is (see [06 GitHub heading anchors](<./06 GitHub heading anchors.md>)).
 - `shouldResolveLinksStrictly`
   - resolve a link only relative to the note it is in, or as an exact path from the vault root, never to a same-named note in another folder. Off by default; applies everywhere Obsidian follows a link, backlinks and the graph included (see [02 Relative links](<./02 Relative links.md#strict-resolution>)).
+- `shouldTreatFrontmatterMarkdownLinksAsLinksInBases`
+  - make Bases read a markdown link in a note's properties as a link, the way it reads a wikilink, so a filter such as `related == link("Note")` keeps the note. On by default (see [03 Convert links](<./03 Convert links.md#wikilinks-in-properties>)).
 
 ## Conversion
 

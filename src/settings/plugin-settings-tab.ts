@@ -225,9 +225,11 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           appendCodeBlock(f, 'file.hasLink()');
           f.appendText(' filter.');
           f.createEl('br');
-          f.appendText('Off by default because Bases still reads it as text rather than a link: a filter comparing the property with a link, such as ');
+          f.appendText('Obsidian\'s Bases on its own still reads it as text rather than a link, so a filter comparing the property with a link, such as ');
           appendCodeBlock(f, 'related == link("Note")');
-          f.appendText(', drops a converted note from its table.');
+          f.appendText(', drops a converted note from its table. ');
+          appendCodeBlock(f, 'Should treat frontmatter markdown links as links in Bases');
+          f.appendText(' fixes that.');
           f.createEl('br');
           f.appendText('Either way, a property wikilink\'s path style is still converted.');
         }),
@@ -235,6 +237,23 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
         render: (setting) => {
           setting.addToggle((toggle) => {
             this.bind({ propertyName: 'shouldConvertFrontmatterWikilinksToMarkdown', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
+          f.appendText('Whether Bases reads a markdown link in a note\'s properties, such as ');
+          appendCodeBlock(f, 'related: "[Note](<Note.md>)"');
+          f.appendText(', as a link, the way it reads a wikilink.');
+          f.createEl('br');
+          f.appendText('With this off, Bases reads it as text: it shows the raw link, and a filter comparing the property with a link, such as ');
+          appendCodeBlock(f, 'related == link("Note")');
+          f.appendText(', drops the note from its table.');
+        }),
+        name: 'Should treat frontmatter markdown links as links in Bases',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldTreatFrontmatterMarkdownLinksAsLinksInBases', valueComponent: toggle });
           });
         }
       }),

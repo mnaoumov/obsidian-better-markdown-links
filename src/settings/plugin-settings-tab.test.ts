@@ -45,6 +45,7 @@ const EXPECTED_BOUND_PROPERTIES = [
   'shouldIncludeAttachmentExtensionToEmbedAlias',
   'linkStyleMode',
   'shouldConvertFrontmatterWikilinksToMarkdown',
+  'shouldTreatFrontmatterMarkdownLinksAsLinksInBases',
   'shouldUseGitHubHeadingAnchors',
   'shouldResolveGitHubHeadingAnchors',
   'shouldResolveLinksStrictly',

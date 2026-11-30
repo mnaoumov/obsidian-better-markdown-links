@@ -63,6 +63,7 @@ export class PluginSettings {
   public shouldResolveGitHubHeadingAnchors = true;
   public shouldResolveLinksStrictly = false;
   public shouldResolveLinksViaAliases = false;
+  public shouldTreatFrontmatterMarkdownLinksAsLinksInBases = true;
   public shouldUseAngleBrackets = true;
   public shouldUseGitHubHeadingAnchors = false;
   public shouldUseLeadingDotForRelativePaths = true;
