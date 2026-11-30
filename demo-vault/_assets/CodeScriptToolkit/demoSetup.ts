@@ -69,7 +69,7 @@ export async function changeSettings(app: App, patch: DemoSettingsPatch): Promis
 /**
  * Runs the convert command on the active note.
  *
- * Manual equivalent: **`Better Markdown Links`: Convert links in current file** in the Command Palette.
+ * Manual equivalent: `Better Markdown Links: Convert links in current file` in the Command Palette.
  */
 export function convertLinksInCurrentFile(app: App): void {
   app.commands.executeCommandById(`${PLUGIN_ID}:convert-links-in-current-file`);
@@ -79,7 +79,7 @@ export function convertLinksInCurrentFile(app: App): void {
  * Runs the convert command on the active note's folder, which shows the preview of the run first while the
  * **Should preview bulk conversions** setting is on.
  *
- * Manual equivalent: **`Better Markdown Links`: Convert links in current folder** in the Command Palette.
+ * Manual equivalent: `Better Markdown Links: Convert links in current folder` in the Command Palette.
  */
 export function convertLinksInCurrentFolder(app: App): void {
   app.commands.executeCommandById(`${PLUGIN_ID}:convert-links-in-current-folder`);
@@ -195,7 +195,7 @@ const UNRESOLVED_CONTENT = [
 /**
  * Runs the demote command on the active note.
  *
- * Manual equivalent: **`Better Markdown Links`: Demote embeds to links in current file** in the Command
+ * Manual equivalent: `Better Markdown Links: Demote embeds to links in current file` in the Command
  * Palette.
  */
 export function demoteEmbedsInCurrentFile(app: App): void {
@@ -255,7 +255,7 @@ const WIKILINK_CONTENT = [
 /**
  * Runs the force-Markdown convert command on the active note.
  *
- * Manual equivalent: **`Better Markdown Links`: Convert links to Markdown in current file** in the Command
+ * Manual equivalent: `Better Markdown Links: Convert links to Markdown in current file` in the Command
  * Palette.
  */
 export function convertLinksToMarkdownInCurrentFile(app: App): void {
@@ -290,7 +290,7 @@ const PATH_STYLE_CONTENT = [
 /**
  * Runs the force-relative convert command on the active note.
  *
- * Manual equivalent: **`Better Markdown Links`: Convert link paths to relative in current file** in the
+ * Manual equivalent: `Better Markdown Links: Convert link paths to relative in current file` in the
  * Command Palette.
  */
 export function convertLinkPathsToRelativeInCurrentFile(app: App): void {
