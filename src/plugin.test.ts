@@ -86,10 +86,21 @@ vi.mock('@mnaoumov/obsidian-lib/components/settings-migration-component', async 
 // `PluginDataHandler` and `PluginEventSourceImpl` are NOT stubbed: the base
 // builds its own settings component out of them during `onload`, and that component really calls
 // `pluginEventSource.on`, so a bare `vi.fn()` double makes the base throw before `onloadImpl` runs.
-vi.mock('@mnaoumov/obsidian-lib/components/plugin-settings-tab-component', () => ({
-  // Extends the real obsidian-test-mocks Component so the real addChild lifecycle can load it.
-  PluginSettingsTabComponent: class extends Component {}
+// The stub records its constructor argument, so the command switches' wiring (the shared command handler
+// component handed to the settings tab) can be asserted without the real tab.
+const { pluginSettingsTabComponentStub } = vi.hoisted(() => ({
+  pluginSettingsTabComponentStub: vi.fn<(params: PluginSettingsTabComponentParams) => object>()
 }));
+
+vi.mock('@mnaoumov/obsidian-lib/components/plugin-settings-tab-component', () => {
+  // eslint-disable-next-line prefer-arrow-callback -- a vi.fn used with `new` must be a non-arrow function returning a fresh real Component.
+  pluginSettingsTabComponentStub.mockImplementation(function NamedStub(): Component {
+    return new Component();
+  });
+  return {
+    PluginSettingsTabComponent: pluginSettingsTabComponentStub
+  };
+});
 
 vi.mock('./settings/plugin-settings-tab.ts', () => ({
   PluginSettingsTab: vi.fn()
@@ -127,6 +138,10 @@ interface IsEnabledReader {
 
 interface PluginApisReader {
   readonly getPluginApis: () => PluginApiDeclaration[];
+}
+
+interface PluginSettingsTabComponentParams {
+  readonly commandHandlerComponent?: unknown;
 }
 
 interface PluginSuggestionComponentParams {
@@ -226,6 +241,15 @@ describe('Plugin', () => {
     await createLoadedPlugin();
 
     expect(renameDeleteHandlerSpy).not.toHaveBeenCalled();
+  });
+
+  // The settings tab lists the context-menu commands as show or hide switches only when it is handed the
+  // shared command handler component.
+  it('should hand the shared command handler component to the settings tab for the command switches', async () => {
+    await createLoadedPlugin();
+
+    expect(pluginSettingsTabComponentStub).toHaveBeenCalledOnce();
+    expect(pluginSettingsTabComponentStub.mock.calls[0]?.[0].commandHandlerComponent).toBeInstanceOf(CommandHandlerComponent);
   });
 
   it('should suggest Advanced Rename and Delete Handler instead', async () => {
