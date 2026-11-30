@@ -27,7 +27,7 @@ await require('/demoSetup.ts').writeHeadingAnchorLinks(app);
 
 Manual equivalent: set **Link style** to **Markdown** and turn on **Should use `GitHub` heading anchors** in **Settings -> Community plugins -> `Better Markdown Links`**, then type `[[Guide#` in any note and pick a heading.
 
-To rewrite the heading links a note already has, run **Convert links in current file** from [03 Convert links](<./03 Convert links.md>) with the setting on.
+To rewrite the heading links a note already has, run `Convert links in current file` from [03 Convert links](<./03 Convert links.md>) with the setting on.
 
 ```code-button
 ---
