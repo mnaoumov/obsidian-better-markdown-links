@@ -294,9 +294,8 @@ export class LinkConverter {
       });
     }
 
-    // `updateReferencesInContent` takes no abort signal, so the run's is checked before it.
-    abortSignal.throwIfAborted();
     content = await updateReferencesInContent({
+      abortSignal,
       ...passes.linkStyle,
       content
     });
