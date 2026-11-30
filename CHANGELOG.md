@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## 6.8.0
+
+This release has 2 new features and 7 documentation changes. 3 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- Consistent markdown links behavior in bases (#47)
+- **conversion:** preview folder and vault runs before they write
+
+### Documentation
+
+- **readme:** add the missing comma to the Debugging section
+- write the remaining command names as code
+- write bare command names as code
+- write command names as one code span
+- say the Open demo vault command is desktop-only
+- **readme:** refresh the See also section
+- use the Obsidian plugin badge line in the README
+
 ## 6.7.4
 
 This release has 1 fix and 1 documentation change. 3 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
