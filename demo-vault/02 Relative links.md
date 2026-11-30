@@ -76,6 +76,6 @@ caption: Turn strict resolution off
 await require('/demoSetup.ts').changeSettings(app, { shouldResolveLinksStrictly: false });
 ```
 
-The change applies everywhere Obsidian follows a link: opening, embeds, hover previews, backlinks and the graph. Links written as a bare name to a note in another folder stop resolving, so run **Convert link paths to relative in entire vault** from [03 Convert links](<./03 Convert links.md>) before turning it on in a real vault.
+The change applies everywhere Obsidian follows a link: opening, embeds, hover previews, backlinks and the graph. Links written as a bare name to a note in another folder stop resolving, so run `Convert link paths to relative in entire vault` from [03 Convert links](<./03 Convert links.md>) before turning it on in a real vault.
 
 Manual equivalent: toggle **Should resolve links strictly** in **Settings -> Community plugins -> `Better Markdown Links`**.
