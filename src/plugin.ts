@@ -15,6 +15,7 @@ import { PluginEventSourceImpl } from '@mnaoumov/obsidian-lib/plugin/plugin-even
 import type { MigratableSettings } from './rename-delete-handover/advanced-rename-and-delete-handler.ts';
 
 import { BetterMarkdownLinksComponent } from './automatic-conversion/better-markdown-links-component.ts';
+import { BasesFrontmatterMarkdownLinkComponent } from './bases/bases-frontmatter-markdown-link-component.ts';
 import { ConvertLinkPathsToRelativeInEntireVaultCommandHandler } from './commands/convert-link-paths-to-relative/convert-link-paths-to-relative-in-entire-vault-command-handler.ts';
 import { ConvertLinkPathsToRelativeInFileCommandHandler } from './commands/convert-link-paths-to-relative/convert-link-paths-to-relative-in-file-command-handler.ts';
 import { ConvertLinkPathsToRelativeInFolderCommandHandler } from './commands/convert-link-paths-to-relative/convert-link-paths-to-relative-in-folder-command-handler.ts';
@@ -149,6 +150,13 @@ export class Plugin extends PluginBase {
 
     this.addChild(
       new StrictRelativeLinkResolutionComponent({
+        app: this.app,
+        pluginSettingsComponent
+      })
+    );
+
+    this.addChild(
+      new BasesFrontmatterMarkdownLinkComponent({
         app: this.app,
         pluginSettingsComponent
       })
