@@ -18,7 +18,6 @@ export const configs: Linter.Config[] = defineEslintConfigs({
             'error',
             {
               brands: [
-                'Backlink Cache',
                 'Markdown'
               ]
             }

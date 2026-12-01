@@ -58,8 +58,7 @@ A copy of the vault ships with every release. You can access it via any of the f
 ## Integration with other plugins
 
 - Since **5.0.0**, renames and deletes are handled by [`Advanced Rename and Delete Handler`](https://community.obsidian.md/plugins/advanced-rename-and-delete-handler), which this plugin offers to install: [05 Settings](<./demo-vault/05 Settings.md>).
-- [`Backlink Cache`](https://community.obsidian.md/plugins/backlink-cache) speeds this plugin up on a large vault.
-- [`Advanced Metadata Cache`](https://github.com/mnaoumov/obsidian-advanced-metadata-cache), with its **Names** module on, speeds up resolving links via aliases: [03 Convert links](<./demo-vault/03 Convert links.md>).
+- [`Advanced Metadata Cache`](https://community.obsidian.md/plugins/advanced-metadata-cache) speeds this plugin up on a large vault: its **Backlinks** module, on by default, answers backlink lookups from an index, and its **Names** module, once switched on, speeds up resolving links via aliases: [03 Convert links](<./demo-vault/03 Convert links.md>).
 
 ## See also
 
