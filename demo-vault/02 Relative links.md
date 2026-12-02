@@ -66,16 +66,25 @@ Writing links relative is half of it. The other half is how Obsidian *reads* the
 ---
 caption: Turn strict resolution on
 ---
-await require('/demoSetup.ts').changeSettings(app, { shouldResolveLinksStrictly: true });
+await require('/demoSetup.ts').changeSettings(app, { shouldResolveLinksStrictly: true, shouldResolveUniqueNamesWhenStrict: false });
 ```
 
 ```code-button
 ---
 caption: Turn strict resolution off
 ---
-await require('/demoSetup.ts').changeSettings(app, { shouldResolveLinksStrictly: false });
+await require('/demoSetup.ts').changeSettings(app, { shouldResolveLinksStrictly: false, shouldResolveUniqueNamesWhenStrict: false });
+```
+
+```code-button
+---
+caption: Turn strict resolution on, with unique names
+---
+await require('/demoSetup.ts').changeSettings(app, { shouldResolveLinksStrictly: true, shouldResolveUniqueNamesWhenStrict: true });
 ```
 
 The change applies everywhere Obsidian follows a link: opening, embeds, hover previews, backlinks and the graph. Links written as a bare name to a note in another folder stop resolving, so run `Convert link paths to relative in entire vault` from [03 Convert links](<./03 Convert links.md>) before turning it on in a real vault.
 
-Manual equivalent: toggle **Should resolve links strictly** in **Settings -> Community plugins -> `Better Markdown Links`**.
+**Should resolve unique names when strict** (default off) is the middle ground, for a vault where links keep arriving as bare names, typed by hand or written by an AI tool. With it on, `[[Simple note]]` resolves here even under strict resolution, because exactly one `Simple note.md` exists in this vault. So the convert commands can turn it into a path, and a rename follows it. Create a second `Simple note.md` and it goes unresolved again, rather than leading to a guess. A link with a folder in it is never searched for.
+
+Manual equivalent: toggle **Should resolve links strictly** and **Should resolve unique names when strict** in **Settings -> Community plugins -> `Better Markdown Links`**.

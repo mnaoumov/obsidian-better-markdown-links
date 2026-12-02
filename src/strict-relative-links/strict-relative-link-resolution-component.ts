@@ -4,6 +4,7 @@ import { registerAsyncEvent } from '@mnaoumov/obsidian-lib/components/async-even
 import { MonkeyAroundComponent } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
 
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
+import type { PluginSettings } from '../settings/plugin-settings.ts';
 
 import { resolveLinkPathStrictly } from './strict-link-resolution.ts';
 
@@ -11,6 +12,8 @@ interface StrictRelativeLinkResolutionComponentConstructorParams {
   readonly app: App;
   readonly pluginSettingsComponent: PluginSettingsComponent;
 }
+
+type StrictResolutionSettings = Pick<PluginSettings, 'shouldResolveLinksStrictly' | 'shouldResolveUniqueNamesWhenStrict'>;
 
 /**
  * Makes Obsidian resolve a link only relative to the note holding it, or as an exact vault path, while
@@ -21,7 +24,8 @@ interface StrictRelativeLinkResolutionComponentConstructorParams {
  * and unresolved link tables that backlinks and the graph read, and every plugin asking where a link leads.
  *
  * The setting is consulted at call time, so turning it on or off needs no reload. The link tables are built
- * ahead of time, though, so a change of the setting queues every note for link resolution again.
+ * ahead of time, though, so a change of the setting, or of `shouldResolveUniqueNamesWhenStrict` while it is on,
+ * queues every note for link resolution again.
  */
 export class StrictRelativeLinkResolutionComponent extends MonkeyAroundComponent {
   private readonly app: App;
@@ -41,8 +45,14 @@ export class StrictRelativeLinkResolutionComponent extends MonkeyAroundComponent
         fallback,
         originalArguments: [linkPath, sourcePath]
       }) => {
-        const strictlyResolvedFiles = this.pluginSettingsComponent.settings.shouldResolveLinksStrictly
-          ? resolveLinkPathStrictly(this.app.vault, linkPath, sourcePath)
+        const { settings } = this.pluginSettingsComponent;
+        const strictlyResolvedFiles = settings.shouldResolveLinksStrictly
+          ? resolveLinkPathStrictly({
+            app: this.app,
+            linkPath,
+            shouldResolveUniqueNames: settings.shouldResolveUniqueNamesWhenStrict,
+            sourcePath
+          })
           : null;
         return strictlyResolvedFiles ?? fallback();
       }
@@ -51,7 +61,7 @@ export class StrictRelativeLinkResolutionComponent extends MonkeyAroundComponent
     registerAsyncEvent(
       this,
       this.pluginSettingsComponent.on('saveSettings', (newState, oldState) => {
-        if (newState.effectiveValues.shouldResolveLinksStrictly !== oldState.effectiveValues.shouldResolveLinksStrictly) {
+        if (isResolutionDifferent(newState.effectiveValues, oldState.effectiveValues)) {
           this.resolveAllLinksAgain();
         }
       })
@@ -79,4 +89,9 @@ export class StrictRelativeLinkResolutionComponent extends MonkeyAroundComponent
       }
     }
   }
+}
+
+function isResolutionDifferent(newSettings: StrictResolutionSettings, oldSettings: StrictResolutionSettings): boolean {
+  return newSettings.shouldResolveLinksStrictly !== oldSettings.shouldResolveLinksStrictly
+    || (newSettings.shouldResolveLinksStrictly && newSettings.shouldResolveUniqueNamesWhenStrict !== oldSettings.shouldResolveUniqueNamesWhenStrict);
 }

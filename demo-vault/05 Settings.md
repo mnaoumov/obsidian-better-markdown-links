@@ -24,6 +24,8 @@ Open **Settings -> Community plugins -> `Better Markdown Links`** to configure t
   - follow, embed and preview a link whose heading part is a `GitHub` anchor when Obsidian itself finds no heading by that text. On by default, and always on while `shouldUseGitHubHeadingAnchors` is (see [06 GitHub heading anchors](<./06 GitHub heading anchors.md>)).
 - `shouldResolveLinksStrictly`
   - resolve a link only relative to the note it is in, or as an exact path from the vault root, never to a same-named note in another folder. Off by default; applies everywhere Obsidian follows a link, backlinks and the graph included (see [02 Relative links](<./02 Relative links.md#strict-resolution>)).
+- `shouldResolveUniqueNamesWhenStrict`
+  - while `shouldResolveLinksStrictly` is on, still follow a bare name to a file in another folder when exactly one file in the vault has that name. Off by default; a name several files have stays unresolved (see [02 Relative links](<./02 Relative links.md#strict-resolution>)).
 - `shouldTreatFrontmatterMarkdownLinksAsLinksInBases`
   - make Bases read a markdown link in a note's properties as a link, the way it reads a wikilink, so a filter such as `related == link("Note")` keeps the note. On by default (see [03 Convert links](<./03 Convert links.md#wikilinks-in-properties>)).
 

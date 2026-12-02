@@ -1,6 +1,6 @@
 import type {
-  TFile as TFileOriginal,
-  Vault
+  App,
+  TFile as TFileOriginal
 } from 'obsidian';
 
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
@@ -21,25 +21,39 @@ const PATHS = [
   'projects/b/issues.md',
   'projects/b/only-in-b.md',
   'projects/Mixed Case.md',
-  'image.png'
+  'image.png',
+  'projects/b/pic.png',
+  'projects/b/v1.2.md',
+  'projects/b/twice.md',
+  'projects/c/Twice.md'
 ];
 
-function createVault(paths: readonly string[] = PATHS): Vault {
+function createApp(): App {
   const files = new Map<string, TFileOriginal>();
-  const vault = strictProxy<Vault>({
+  const vault = strictProxy<App['vault']>({
     getAbstractFileByPathInsensitive: (path: string): null | TFileOriginal => [...files.values()].find((file) => file.path.toLowerCase() === path.toLowerCase()) ?? null,
     getFileByPath: (path: string): null | TFileOriginal => files.get(path) ?? null
   });
 
-  for (const path of paths) {
+  for (const path of PATHS) {
     files.set(path, TFile.create__(castTo(vault), path).asOriginalType2__());
   }
 
-  return vault;
+  return strictProxy<App>({
+    metadataCache: {
+      uniqueFileLookup: {
+        get: (name: string): null | TFileOriginal[] => {
+          const namedFiles = [...files.values()].filter((file) => file.name.toLowerCase() === name);
+          return namedFiles.length > 0 ? namedFiles : null;
+        }
+      }
+    },
+    vault
+  });
 }
 
-function resolvePath(linkPath: string, sourcePath: string): null | string[] {
-  return resolveLinkPathStrictly(createVault(), linkPath, sourcePath)?.map((file) => file.path) ?? null;
+function resolvePath(linkPath: string, sourcePath: string, shouldResolveUniqueNames = false): null | string[] {
+  return resolveLinkPathStrictly({ app: createApp(), linkPath, shouldResolveUniqueNames, sourcePath })?.map((file) => file.path) ?? null;
 }
 
 describe('resolveLinkPathStrictly', () => {
@@ -97,5 +111,36 @@ describe('resolveLinkPathStrictly', () => {
 
   it('should leave a lookup with no source note to core', () => {
     expect(resolvePath('only-in-b', '')).toBeNull();
+  });
+
+  describe('with unique names resolved', () => {
+    it('should resolve a name exactly one file has, whatever its folder and case', () => {
+      expect(resolvePath('Only-In-B', 'projects/a/note.md', true)).toEqual(['projects/b/only-in-b.md']);
+      expect(resolvePath('only-in-b.md', 'projects/a/note.md', true)).toEqual(['projects/b/only-in-b.md']);
+      expect(resolvePath('pic.png', 'projects/a/note.md', true)).toEqual(['projects/b/pic.png']);
+    });
+
+    it('should resolve a note whose name contains a dot', () => {
+      expect(resolvePath('v1.2', 'projects/a/note.md', true)).toEqual(['projects/b/v1.2.md']);
+    });
+
+    it('should still prefer the note\'s own folder and the vault root', () => {
+      expect(resolvePath('issues', 'projects/a/note.md', true)).toEqual(['projects/a/issues.md']);
+      expect(resolvePath('issues', 'projects/c/note.md', true)).toEqual(['issues.md']);
+    });
+
+    it('should not choose between files with the same name', () => {
+      expect(resolvePath('twice', 'projects/a/note.md', true)).toEqual([]);
+    });
+
+    it('should not resolve a name no file has', () => {
+      expect(resolvePath('missing', 'projects/a/note.md', true)).toEqual([]);
+    });
+
+    it('should not search for a path', () => {
+      expect(resolvePath('./only-in-b', 'projects/a/note.md', true)).toEqual([]);
+      expect(resolvePath('/only-in-b', 'projects/a/note.md', true)).toEqual([]);
+      expect(resolvePath('b/only-in-b', 'projects/a/note.md', true)).toEqual([]);
+    });
   });
 });

@@ -309,14 +309,35 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           appendCodeBlock(f, 'issues.md');
           f.appendText(' in the vault.');
           f.createEl('br');
-          f.appendText('Applies everywhere Obsidian follows a link: opening, embeds, previews, backlinks and the graph. Links written as the shortest path to a note in another folder stop resolving, so convert them first with ');
+          f.appendText('Applies everywhere Obsidian follows a link: opening, embeds, previews, backlinks and the graph. Links written as the shortest path to a note in another folder stop resolving, so before turning this on, convert them with ');
           appendCodeBlock(f, 'Convert link paths to relative in entire vault');
+          f.appendText(', or turn on ');
+          appendCodeBlock(f, 'Should resolve unique names when strict');
           f.appendText('.');
         }),
         name: 'Should resolve links strictly',
         render: (setting) => {
           setting.addToggle((toggle) => {
             this.bind({ propertyName: 'shouldResolveLinksStrictly', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
+          f.appendText('Whether strict resolution still follows a bare name, such as ');
+          appendCodeBlock(f, '[[issues]]');
+          f.appendText(', to a file in another folder when exactly one file in the vault has that name. A name several files have stays unresolved, so a link never leads to a guess, and links written by hand can still be converted and renamed.');
+          f.createEl('br');
+          f.appendText('A link with a folder in it, such as ');
+          appendCodeBlock(f, '[[a/issues]]');
+          f.appendText(', is never searched for. Has no effect unless ');
+          appendCodeBlock(f, 'Should resolve links strictly');
+          f.appendText(' is on.');
+        }),
+        name: 'Should resolve unique names when strict',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldResolveUniqueNamesWhenStrict', valueComponent: toggle });
           });
         }
       }),
