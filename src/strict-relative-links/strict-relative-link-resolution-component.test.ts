@@ -44,7 +44,7 @@ function createComponent(settings = new PluginSettings()): CreateComponentResult
     getAbstractFileByPathInsensitive: (): null => null,
     getFileByPath: (path: string): null | TFileOriginal => files.get(path) ?? null
   });
-  for (const path of ['a/issues.md', 'b/issues.md']) {
+  for (const path of ['a/issues.md', 'b/issues.md', 'b/only-in-b.md']) {
     files.set(path, TFile.create__(castTo(vault), path).asOriginalType2__());
   }
 
@@ -54,7 +54,10 @@ function createComponent(settings = new PluginSettings()): CreateComponentResult
     getCachedFiles: (): string[] => ['a/issues.md', 'b/issues.md', 'gone.md'],
     // eslint-disable-next-line unicorn/name-replacements -- `getLinkpathDest` is Obsidian's own API name; the mock must match it.
     getLinkpathDest: originalResolve,
-    queueFileForLinkResolution
+    queueFileForLinkResolution,
+    uniqueFileLookup: {
+      get: (name: string): null | TFileOriginal[] => name === 'only-in-b.md' ? [ensureNonNullable(files.get('b/only-in-b.md'))] : null
+    }
   };
 
   let saveSettingsCallback: null | SaveSettingsCallback = null;
@@ -111,6 +114,26 @@ describe('StrictRelativeLinkResolutionComponent', () => {
     expect(resolve('issues', 'a/note.md').map((file) => file.path)).toEqual(['a/issues.md']);
     expect(resolve('issues', 'c/note.md')).toEqual([]);
     expect(originalResolve).not.toHaveBeenCalled();
+  });
+
+  it('should resolve a unique name only while its setting is on too', () => {
+    const { resolve, settings } = createComponent(strictSettings());
+    expect(resolve('only-in-b', 'a/note.md')).toEqual([]);
+
+    settings.shouldResolveUniqueNamesWhenStrict = true;
+    expect(resolve('only-in-b', 'a/note.md').map((file) => file.path)).toEqual(['b/only-in-b.md']);
+  });
+
+  it('should resolve every note again when the unique-name setting changes, only while strict', () => {
+    const { queueFileForLinkResolution, saveSettings, settings } = createComponent();
+
+    settings.shouldResolveUniqueNamesWhenStrict = true;
+    saveSettings(new PluginSettings());
+    expect(queueFileForLinkResolution).not.toHaveBeenCalled();
+
+    settings.shouldResolveLinksStrictly = true;
+    saveSettings(strictSettings());
+    expect(queueFileForLinkResolution).toHaveBeenCalledTimes(2);
   });
 
   it('should leave a name lookup with no source note to core', () => {

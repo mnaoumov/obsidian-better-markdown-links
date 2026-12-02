@@ -29,6 +29,7 @@ interface DemoSettingsPatch {
   readonly shouldNormalizeFileLinks?: boolean;
   readonly shouldResolveLinksStrictly?: boolean;
   readonly shouldResolveLinksViaAliases?: boolean;
+  readonly shouldResolveUniqueNamesWhenStrict?: boolean;
   readonly shouldUseAngleBrackets?: boolean;
   readonly shouldUseGitHubHeadingAnchors?: boolean;
   readonly shouldUseLeadingDotForRelativePaths?: boolean;

@@ -49,6 +49,7 @@ const EXPECTED_BOUND_PROPERTIES = [
   'shouldUseGitHubHeadingAnchors',
   'shouldResolveGitHubHeadingAnchors',
   'shouldResolveLinksStrictly',
+  'shouldResolveUniqueNamesWhenStrict',
   'linkPathStyleMode',
   'shouldAppendFileNameWhenDemotingEmbeds',
   'shouldResolveLinksViaAliases',
