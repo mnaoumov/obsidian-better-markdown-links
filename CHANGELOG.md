@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 6.9.0
+
+This release has 2 new features and 1 documentation change. 2 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- Strict resolution: resolve a name-only link when exactly one file matches (#48)
+- **settings:** add the command switches for the context-menu commands
+
+### Documentation
+
+- point the large-vault speed-up at `Advanced Metadata Cache`
+
 ## 6.8.0
 
 This release has 2 new features and 7 documentation changes. 3 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
