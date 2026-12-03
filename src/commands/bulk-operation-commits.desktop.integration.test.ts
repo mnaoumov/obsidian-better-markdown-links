@@ -18,8 +18,10 @@ import type {
   TFile
 } from 'obsidian';
 
+import { BULK_OPERATION_LOCK_FILE_NAME } from '@mnaoumov/obsidian-lib/bulk-operation';
 import { execFileSync } from 'node:child_process';
 import {
+  existsSync,
   mkdirSync,
   rmSync,
   writeFileSync
@@ -63,8 +65,12 @@ const TARGET_PATH = `${FOLDER_PATH}/target.md`;
 const SOURCE_CONTENT = '[[target]]\n';
 // Any Markdown form will do: what the suite checks is the commits around the conversion, not its style.
 const CONVERTED_LINK_PREFIX = '[target](';
-const COMMIT_WAIT_TIMEOUT_IN_MILLISECONDS = 30_000;
-const COMMIT_POLL_INTERVAL_IN_MILLISECONDS = 200;
+// Only a guard against a run that never ends: the wait follows the run's own lock, because the run calls git several
+// times before it converts anything, and on a loaded machine each call can take seconds.
+const RUN_TIMEOUT_IN_MILLISECONDS = 180_000;
+const RUN_POLL_INTERVAL_IN_MILLISECONDS = 200;
+// The guard above has to expire before the test does, so a run that never ends is reported by name.
+const TEST_TIMEOUT_IN_MILLISECONDS = 240_000;
 
 let vaultPath: string;
 
@@ -96,8 +102,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  // Turned off only once the operation's commit has landed: the commit is made after the vault goes quiet,
-  // well after the conversion the test waits for.
+  // Turned off only once the run has ended, which the test waits for.
   await evalInObsidian({
     async callback({ app, defaultMode, folderPath, pluginId }): Promise<void> {
       const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
@@ -121,10 +126,10 @@ afterAll(async () => {
 
 describe('bulk operation commits (Desktop)', () => {
   it('should record an in-folder conversion as two commits that a revert undoes', async () => {
-    const convertedContent = await runConvertLinksInFolder();
-    expect(convertedContent).toContain(CONVERTED_LINK_PREFIX);
-
+    await startConvertLinksInFolder();
     const operationCommitSha = await waitForOperationCommit();
+    expect(await readSource()).toContain(CONVERTED_LINK_PREFIX);
+
     const subjects = git('log', '--format=%s', '-2', operationCommitSha).split('\n');
     const operationId = /^(?<operationId>OP\d+): /u.exec(subjects[0] ?? '')?.groups?.['operationId'];
     expect(subjects).toEqual([
@@ -136,36 +141,33 @@ describe('bulk operation commits (Desktop)', () => {
 
     git('revert', '--no-edit', operationCommitSha);
 
-    expect(await readFromVault(SOURCE_PATH)).toBe(SOURCE_CONTENT);
+    expect(await readSource()).toBe(SOURCE_CONTENT);
     expect(git('status', '--porcelain')).toBe('');
-  });
+  }, TEST_TIMEOUT_IN_MILLISECONDS);
 });
 
 /**
- * Reads a note the way the vault sees it after git rewrote it from outside.
+ * Reads the source note the way the vault sees it, also after git rewrote it from outside.
  *
- * @param path - The note's vault path.
  * @returns Its content.
  */
-async function readFromVault(path: string): Promise<string> {
+async function readSource(): Promise<string> {
   return evalInObsidian({
     async callback({ app, notePath }): Promise<string> {
       return await app.vault.adapter.read(notePath);
     },
-    input: { notePath: path },
+    input: { notePath: SOURCE_PATH },
     vaultPath
   });
 }
 
 /**
  * Turns the commits on, creates the two notes, opens the source so the folder command has a current folder,
- * runs `Convert links in current folder`, and returns the source once the conversion is on disk.
- *
- * @returns The converted source.
+ * and starts `Convert links in current folder`. It does not wait for the run; `waitForOperationCommit` does.
  */
-async function runConvertLinksInFolder(): Promise<string> {
-  return evalInObsidian({
-    async callback({ app, convertedLinkPrefix, folderPath, mode, pluginId, sourceContent, sourcePath, targetPath }): Promise<string> {
+async function startConvertLinksInFolder(): Promise<void> {
+  await evalInObsidian({
+    async callback({ app, folderPath, mode, pluginId, sourceContent, sourcePath, targetPath }): Promise<void> {
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 10_000;
       const SETTLE_POLL_INTERVAL_IN_MILLISECONDS = 100;
 
@@ -190,16 +192,9 @@ async function runConvertLinksInFolder(): Promise<string> {
       await waitForIndexedLink(sourceFile);
 
       await app.workspace.getLeaf(false).openFile(sourceFile);
-      app.commands.executeCommandById(`${pluginId}:convert-links-in-current-folder`);
-
-      const start = performance.now();
-      let content = await app.vault.adapter.read(sourcePath);
-      while (!content.includes(convertedLinkPrefix) && performance.now() - start < SETTLE_TIMEOUT_IN_MILLISECONDS) {
-        await sleep(SETTLE_POLL_INTERVAL_IN_MILLISECONDS);
-        content = await app.vault.adapter.read(sourcePath);
+      if (!app.commands.executeCommandById(`${pluginId}:convert-links-in-current-folder`)) {
+        throw new Error('The folder command did not run');
       }
-
-      return content;
 
       async function waitForIndexedLink(file: TFile): Promise<void> {
         const indexStart = performance.now();
@@ -215,7 +210,6 @@ async function runConvertLinksInFolder(): Promise<string> {
       }
     },
     input: {
-      convertedLinkPrefix: CONVERTED_LINK_PREFIX,
       folderPath: FOLDER_PATH,
       mode: LinkConversionMode.OnExplicitCommand,
       pluginId: PLUGIN_ID,
@@ -228,20 +222,31 @@ async function runConvertLinksInFolder(): Promise<string> {
 }
 
 /**
- * Waits for the operation's commit, which lands only after the vault has gone quiet following the run.
+ * Waits for the run to end and returns its commit.
+ *
+ * The run holds its lock file in the git directory from before its first commit until after its last one, so the
+ * wait ends when the lock has come and gone, however long the machine takes.
  *
  * @returns The commit's sha.
  */
 async function waitForOperationCommit(): Promise<string> {
+  const lockPath = join(vaultPath, '.git', BULK_OPERATION_LOCK_FILE_NAME);
   const start = performance.now();
-  while (performance.now() - start < COMMIT_WAIT_TIMEOUT_IN_MILLISECONDS) {
-    const sha = git('log', '--format=%H', '-1', '--grep=^OP[0-9]+: ', '--extended-regexp');
-    if (sha) {
+  let hasRunStarted = false;
+  while (performance.now() - start < RUN_TIMEOUT_IN_MILLISECONDS) {
+    const isRunning = existsSync(lockPath);
+    hasRunStarted ||= isRunning;
+    if (hasRunStarted && !isRunning) {
+      const sha = git('log', '--format=%H', '-1', '--grep=^OP[0-9]+: ', '--extended-regexp');
+      if (!sha) {
+        throw new Error('The run ended without an OP commit');
+      }
+
       return sha;
     }
 
-    await delay(COMMIT_POLL_INTERVAL_IN_MILLISECONDS);
+    await delay(RUN_POLL_INTERVAL_IN_MILLISECONDS);
   }
 
-  throw new Error(`No OP commit appeared within ${String(COMMIT_WAIT_TIMEOUT_IN_MILLISECONDS)} ms`);
+  throw new Error(`The run ${hasRunStarted ? 'did not end' : 'never took its lock'} within ${String(RUN_TIMEOUT_IN_MILLISECONDS)} ms`);
 }
