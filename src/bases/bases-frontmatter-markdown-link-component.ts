@@ -4,7 +4,7 @@ import type {
 } from 'obsidian';
 
 import { MonkeyAroundComponent } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
-import { castTo } from '@mnaoumov/typescript-lib/object-utils';
+import { getLinkValueConstructor } from '@obsidian-typings/obsidian-public-latest/implementations';
 import {
   LinkValue,
   StringValue
@@ -63,11 +63,10 @@ export class BasesFrontmatterMarkdownLinkComponent extends MonkeyAroundComponent
           return null;
         }
 
-        // Core's `LinkValue` constructor, which `obsidian.d.ts` does not declare: the declared one is the inherited
-        // `StringValue(value)`. Core's own `LinkValue.fromReference` calls it with exactly these arguments.
-        type LinkValueConstructor = new (app: App, value: string, sourcePath: string, display: null | StringValue) => LinkValue;
-        const LinkValueClass = castTo<LinkValueConstructor>(LinkValue);
-        return new LinkValueClass(
+        // Core's `LinkValue` constructor, which `obsidian.d.ts` does not declare and `obsidian-typings` does. Core's
+        // own `LinkValue.fromReference` calls it with exactly these arguments.
+        const LinkValueConstructor = getLinkValueConstructor();
+        return new LinkValueConstructor(
           app,
           frontmatterLink.link,
           sourcePath,
