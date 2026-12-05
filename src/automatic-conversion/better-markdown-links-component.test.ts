@@ -71,26 +71,26 @@ vi.mock('@mnaoumov/obsidian-lib/metadata-cache', () => ({
   parseMetadata: vi.fn()
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   convertLink,
   getGenerateMarkdownLinkDefaultParamsFns
 } from '@mnaoumov/obsidian-lib/link';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   getReferences,
   parseMetadata
 } from '@mnaoumov/obsidian-lib/metadata-cache';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { abortSignalAny } from '@mnaoumov/typescript-lib/abort-controller';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { handleSilentError } from '@mnaoumov/typescript-lib/async';
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { getLinkTargetExclusionPredicate } from '../conversion/link-target-exclusion.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { toGitHubHeadingAnchorLink } from '../github-heading-anchors/github-heading-anchor-link.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { BetterMarkdownLinksComponent } from './better-markdown-links-component.ts';
 
 interface CommandsHolder {

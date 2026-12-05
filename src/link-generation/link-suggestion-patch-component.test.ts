@@ -22,21 +22,21 @@ vi.mock('@mnaoumov/obsidian-lib/link', async (importOriginal) => ({
   generateMarkdownLink: vi.fn()
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   generateMarkdownLink,
   LinkPathStyle,
   LinkStyle
 } from '@mnaoumov/obsidian-lib/link';
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import type { AutocompleteFrontmatterContext } from './link-suggestion-patch-component.ts';
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { PluginSettings } from '../settings/plugin-settings.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   getAutocompleteFrontmatterContext,
   getNewNotePath,

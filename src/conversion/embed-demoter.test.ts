@@ -54,9 +54,9 @@ vi.mock('../preview/bulk-run-preview.ts', () => ({
   previewBulkRun: vi.fn()
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { getMarkdownFiles } from '@mnaoumov/obsidian-lib/file-system';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   editReferences,
   editReferencesInContent,
@@ -64,18 +64,18 @@ import {
   generateMarkdownLink,
   hasEmbedSyntax
 } from '@mnaoumov/obsidian-lib/link';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { loop } from '@mnaoumov/obsidian-lib/loop';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { confirm } from '@mnaoumov/obsidian-lib/modals/confirm';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { abortSignalAny } from '@mnaoumov/typescript-lib/abort-controller';
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { previewBulkRun } from '../preview/bulk-run-preview.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { EmbedDemoter } from './embed-demoter.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { getLinkTargetExclusionPredicate } from './link-target-exclusion.ts';
 
 const GENERATED_LINK = '[Diagram](<Materials/Diagram.png>)';
