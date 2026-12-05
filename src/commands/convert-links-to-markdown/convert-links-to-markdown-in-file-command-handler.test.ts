@@ -36,10 +36,10 @@ vi.mock('@mnaoumov/obsidian-lib/file-system', async (importOriginal) => ({
   isMarkdownFile: vi.fn()
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { isMarkdownFile } from '@mnaoumov/obsidian-lib/file-system';
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { ConvertLinksToMarkdownInFileCommandHandler } from './convert-links-to-markdown-in-file-command-handler.ts';
 
 let app: AppOriginal;

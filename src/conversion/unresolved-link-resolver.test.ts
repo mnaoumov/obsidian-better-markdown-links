@@ -40,31 +40,31 @@ vi.mock('@mnaoumov/obsidian-lib/vault', () => ({
   getAvailablePath: vi.fn()
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   getFileOrNull,
   isMarkdownFile
 } from '@mnaoumov/obsidian-lib/file-system';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   editReferences,
   editReferencesInContent,
   generateMarkdownLink,
   hasWikilinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   createFolderSafe,
   getAvailablePath
 } from '@mnaoumov/obsidian-lib/vault';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   getLinkpath,
   parseFrontMatterAliases,
   Platform
 } from 'obsidian';
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   resolveUnresolvedLinksInContent,
   resolveUnresolvedLinksInFile

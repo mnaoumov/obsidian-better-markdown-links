@@ -31,16 +31,16 @@ vi.mock('./bulk-run-plan.ts', () => ({
   planBulkRun: vi.fn()
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { getMarkdownFiles } from '@mnaoumov/obsidian-lib/file-system';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { confirm } from '@mnaoumov/obsidian-lib/modals/confirm';
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { planBulkRun } from './bulk-run-plan.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { BULK_RUN_PREVIEW_CSS_CLASS } from './bulk-run-preview-css-class.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   buildBulkRunPreviewMessage,
   MAX_PREVIEWED_CHANGES_PER_NOTE,

@@ -17,16 +17,16 @@ vi.mock('./link-suggestion-patch-component.ts', () => ({
   rewritePropertyValueLink: vi.fn(({ value }: RewriteParams) => `rewritten ${value}`)
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import type { PropertyValueSuggestItem } from './property-value-link-suggestion-patch-component.ts';
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { PluginSettings } from '../settings/plugin-settings.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { rewritePropertyValueLink } from './link-suggestion-patch-component.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { PropertyValueLinkSuggestionPatchComponent } from './property-value-link-suggestion-patch-component.ts';
 
 type OnSelectLink = (value: string, event_: KeyboardEvent | MouseEvent) => void;

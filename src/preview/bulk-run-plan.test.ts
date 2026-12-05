@@ -25,12 +25,12 @@ vi.mock('@mnaoumov/obsidian-lib/vault', () => ({
   readSafe: vi.fn()
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { loop } from '@mnaoumov/obsidian-lib/loop';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { readSafe } from '@mnaoumov/obsidian-lib/vault';
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { planBulkRun } from './bulk-run-plan.ts';
 
 const app = strictProxy<App>({});

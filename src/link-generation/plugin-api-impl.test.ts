@@ -20,10 +20,10 @@ vi.mock('@mnaoumov/obsidian-lib/link', async (importOriginal) => ({
   generateMarkdownLink: vi.fn().mockReturnValue('[generated](link.md)')
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { generateMarkdownLink } from '@mnaoumov/obsidian-lib/link';
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { PluginApiImpl } from './plugin-api-impl.ts';
 
 describe('PluginApiImpl', () => {
