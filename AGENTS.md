@@ -88,6 +88,10 @@ Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing 
 
 ## Testing notes
 
+### The README hero film
+
+`src/showcase/convert-links.desktop-capture.integration.test.ts` records the README's hero film (a note's links converted from the palette, then a new link from the `[[` autocomplete) into `demo-films/`, and `npm run capture:films` (run `npm run build` first) encodes it into `images/films/convert-links.{gif,mp4,png}`, which are committed. `scripts/vitest-config.ts` routes the screenshot and film projects by FILE name, so a screenshot refresh never re-records the film. The film resets its note by writing the file and opening it in a fresh tab, because the status bar's word count lags an editor edit and a reused tab keeps a lit back arrow, either of which fails `encode-demo-films --loop=fail`. Re-record it in any change that alters what it shows.
+
 ### The mobile screenshot capture suite
 
 The mobile frames are captured by **two different routes**, and which route a frame takes is a decision about that frame rather than a style choice:
