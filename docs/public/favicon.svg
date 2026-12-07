@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Better Markdown Links">
+  <defs>
+    <linearGradient id="ob-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9b6bff"/>
+      <stop offset="1" stop-color="#5b2bc4"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="url(#ob-bg)"/>
+  <path d="M16 3.8l9 7.4-3.7 16.6H10.7L7 11.2z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M7 11.2h18M12.4 11.2L16 3.8l3.6 7.4" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-linejoin="round" fill="none"/>
+  <g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" transform="rotate(-45 16 18)">
+    <rect x="8.5" y="15" width="8" height="6" rx="3"/>
+    <rect x="15.5" y="15" width="8" height="6" rx="3"/>
+  </g>
+</svg>
