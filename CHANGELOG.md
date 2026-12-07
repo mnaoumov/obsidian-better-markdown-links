@@ -218,7 +218,7 @@ This release has 1 breaking change.
 
 ### Breaking changes
 
-- **api:** `app.fileManager.generateMarkdownLink.extended()` is removed. Call `generateMarkdownLinkExtended()` on the `better-markdown-links` plugin API (contract `^1`) instead; it takes the same options. See [For plugin developers](./README.md#for-plugin-developers).
+- **api:** `app.fileManager.generateMarkdownLink.extended()` is removed. Call `generateMarkdownLinkExtended()` on the `better-markdown-links` plugin API (contract `^1`) instead; it takes the same options. See [Plugin API](./docs/plugin-api.md).
 
 ## 5.2.1
 
