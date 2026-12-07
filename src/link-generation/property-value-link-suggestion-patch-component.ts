@@ -1,3 +1,4 @@
+import type { PropertyValueSuggest } from '@obsidian-typings/obsidian-public-latest';
 import type { App } from 'obsidian';
 
 import { MonkeyAroundComponent } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
@@ -6,50 +7,6 @@ import { AbstractInputSuggest } from 'obsidian';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 
 import { rewritePropertyValueLink } from './link-suggestion-patch-component.ts';
-
-/**
- * The value suggester of a `text` or `multitext` property in Obsidian's Properties panel (`PropertyValueSuggest` in
- * `obsidian-typings`), as far as this component reads it. Its class is not exported, so it is recognized by shape.
- */
-export interface PropertyValueSuggest extends AbstractInputSuggest<PropertyValueSuggestItem> {
-  /**
-   * Gets the link query: the text between the opening `[[` and the closing `]]` or the caret.
-   *
-   * @param text - The text of the value input.
-   * @returns The link query.
-   */
-  readonly getLinktextQuery: (text: string) => string;
-
-  /**
-   * Called with the value to commit when a suggestion is chosen.
-   *
-   * @param value - The value to commit.
-   * @param event_ - The event that chose the suggestion.
-   */
-  // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- Core assigns it per instance, and the patch swaps it for the duration of one call.
-  onSelectLink: (value: string, event_: KeyboardEvent | MouseEvent) => void;
-
-  /**
-   * Commits a suggestion, or the typed value when `value` is `null` (`Shift+Enter`).
-   *
-   * @param value - The suggestion, or `null` for the typed value.
-   * @param event_ - The event that chose the suggestion.
-   */
-  readonly selectSuggestion: (value: null | PropertyValueSuggestItem, event_: KeyboardEvent | MouseEvent) => void;
-
-  /**
-   * The path of the note whose property is edited.
-   */
-  readonly sourcePath: string;
-}
-
-/**
- * A suggestion of the Properties value suggester: a value the property already holds elsewhere (`text`), or a link
- * target (a file, heading, block or alias suggestion, each with its own `type`).
- */
-export interface PropertyValueSuggestItem {
-  readonly type: string;
-}
 
 interface PropertyValueLinkSuggestionPatchComponentConstructorParams {
   readonly app: App;
@@ -109,6 +66,7 @@ export class PropertyValueLinkSuggestionPatchComponent extends MonkeyAroundCompo
 
         const app = this.app;
         const { shouldConvertFrontmatterWikilinksToMarkdown, shouldUseGitHubHeadingAnchors } = this.pluginSettingsComponent.settings;
+        // eslint-disable-next-line @typescript-eslint/unbound-method -- Kept to be called through `.call(originalThis)` and restored as the very same per-instance value.
         const onSelectLink = originalThis.onSelectLink;
         originalThis.onSelectLink = (linkValue, event_): void => {
           onSelectLink.call(

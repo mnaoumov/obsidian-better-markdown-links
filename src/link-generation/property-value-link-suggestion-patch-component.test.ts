@@ -1,3 +1,4 @@
+import type { PropertyValueSuggestItem } from '@obsidian-typings/obsidian-public-latest';
 import type { App as AppOriginal } from 'obsidian';
 
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
@@ -19,8 +20,6 @@ vi.mock('./link-suggestion-patch-component.ts', () => ({
 
 // eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
-// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
-import type { PropertyValueSuggestItem } from './property-value-link-suggestion-patch-component.ts';
 
 // eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { PluginSettings } from '../settings/plugin-settings.ts';
@@ -67,6 +66,8 @@ Object.setPrototypeOf(OtherInputSuggest.prototype, AbstractInputSuggest.prototyp
 
 const ORIGINAL_SELECT_SUGGESTION = FakePropertyValueSuggest.prototype.selectSuggestion;
 const EVT = castTo<KeyboardEvent>({ key: 'Enter' });
+const FILE_SUGGESTION: PropertyValueSuggestItem = { matches: null, score: 0, type: 'file' };
+const TEXT_SUGGESTION: PropertyValueSuggestItem = { matches: null, score: 0, text: 'value', type: 'text' };
 
 function open(suggest: object): void {
   castTo<AbstractInputSuggest<unknown>>(suggest).open();
@@ -108,7 +109,7 @@ describe('PropertyValueLinkSuggestionPatchComponent', () => {
     const onSelectLink = suggest.onSelectLink;
     open(suggest);
 
-    suggest.selectSuggestion({ type: 'file' }, EVT);
+    suggest.selectSuggestion(FILE_SUGGESTION, EVT);
 
     expect(onSelectLink).toHaveBeenCalledExactlyOnceWith('rewritten [[target]]', EVT);
     expect(vi.mocked(rewritePropertyValueLink)).toHaveBeenCalledExactlyOnceWith({
@@ -126,13 +127,13 @@ describe('PropertyValueLinkSuggestionPatchComponent', () => {
     const suggest = new FakePropertyValueSuggest();
     open(suggest);
 
-    suggest.selectSuggestion({ type: 'file' }, EVT);
+    suggest.selectSuggestion(FILE_SUGGESTION, EVT);
 
     expect(suggest.onSelectLink).toHaveBeenCalledExactlyOnceWith('rewritten [[target]]', EVT);
   });
 
   it.each([
-    ['a value suggestion', { type: 'text' }],
+    ['a value suggestion', TEXT_SUGGESTION],
     ['the typed value (Shift+Enter)', null]
   ])('should commit %s untouched', (_name, value) => {
     const suggest = new FakePropertyValueSuggest();
@@ -153,7 +154,7 @@ describe('PropertyValueLinkSuggestionPatchComponent', () => {
     open(suggest);
 
     expect(() => {
-      suggest.selectSuggestion({ type: 'file' }, EVT);
+      suggest.selectSuggestion(FILE_SUGGESTION, EVT);
     }).toThrow('commit failed');
     expect(suggest.onSelectLink).toBe(onSelectLink);
   });
