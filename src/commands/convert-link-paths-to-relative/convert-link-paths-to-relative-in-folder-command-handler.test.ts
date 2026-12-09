@@ -82,7 +82,7 @@ describe('ConvertLinkPathsToRelativeInFolderCommandHandler', () => {
           return strictProxy<DisposableEx>({});
         }
       },
-      pluginName: 'Better Markdown Links'
+      pluginName: 'Advanced Link Format'
     };
     // Call through the base `CommandHandler` type, whose `onRegistered` accurately declares an awaitable `Promise`-like return that the `AbstractFileCommandHandler` types narrow to `void`.
     await castTo<CommandHandler>(handler).onRegistered(context);

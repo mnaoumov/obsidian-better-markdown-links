@@ -1,7 +1,7 @@
 {
   "name": "better-markdown-links",
   "version": "6.9.0",
-  "description": "Adds support for angle bracket links and manages relative links properly",
+  "description": "Formats new and existing links: angle brackets, relative paths with ./, Markdown style, link text from a title property. Converts links in bulk, demotes embeds to links, and resolves links strictly or by GitHub heading anchors.",
   "keywords": [],
   "homepage": "https://mnaoumov.dev/obsidian-better-markdown-links/",
   "bugs": "https://github.com/mnaoumov/obsidian-better-markdown-links/issues",

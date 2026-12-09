@@ -166,7 +166,7 @@ const manifest = strictProxy<PluginManifest>({
   // eslint-disable-next-line unicorn/name-replacements -- Obsidian's own `PluginManifest` member.
   dir: 'plugins-root/better-markdown-links',
   id: 'better-markdown-links',
-  name: 'Better Markdown Links',
+  name: 'Advanced Link Format',
   version: '1.0.0'
 });
 
@@ -268,11 +268,11 @@ describe('Plugin', () => {
     }
 
     expect(Array.from(reason.querySelectorAll('code'), (code) => code.textContent)).toEqual([
-      'Better Markdown Links',
+      'Advanced Link Format',
       'Advanced Rename and Delete Handler'
     ]);
     expect(reason.textContent).toBe(
-      'Better Markdown Links no longer handles renames itself. Without Advanced Rename and Delete Handler,'
+      'Advanced Link Format no longer handles renames itself. Without Advanced Rename and Delete Handler,'
         + ' Obsidian\'s own link update runs instead, and it does not write the readable link format this plugin generates.'
     );
   });

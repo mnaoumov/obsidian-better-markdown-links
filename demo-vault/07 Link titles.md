@@ -1,6 +1,6 @@
 # Link titles
 
-Obsidian gives a new link the target's file name as its text. A file name is often a date stamp, an id or a folder note's fixed name, which says little about the note. `Better Markdown Links` gives a new link the value of the note's `title` property instead:
+Obsidian gives a new link the target's file name as its text. A file name is often a date stamp, an id or a folder note's fixed name, which says little about the note. `Advanced Link Format` gives a new link the value of the note's `title` property instead:
 
 - a wikilink gets it as its alias: `[[Release notes 2026-12|What changed in December]]`,
 - a markdown link gets it as its text: `[What changed in December](<./Materials/07 Link titles/Release notes 2026-12.md>)`.
@@ -30,7 +30,7 @@ The title is the default text of a NEW link only. Converting a note never adds a
 
 ## The setting
 
-**Title property** in **Settings -> Community plugins -> `Better Markdown Links`** names the property to read, `title` by default. Use another property, such as `name`, or leave it empty to turn this off and go back to file names.
+**Title property** in **Settings -> Community plugins -> `Advanced Link Format`** names the property to read, `title` by default. Use another property, such as `name`, or leave it empty to turn this off and go back to file names.
 
 ```code-button
 ---

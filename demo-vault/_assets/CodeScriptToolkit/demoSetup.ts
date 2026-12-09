@@ -46,7 +46,7 @@ interface DemoSettingsPatch {
 const MESSY_CONTENT = [
   '# Messy links',
   '',
-  'Links written the way they look before conversion. Run **Better Markdown Links: Convert links in',
+  'Links written the way they look before conversion. Run **Advanced Link Format: Convert links in',
   'current file** on this note and watch each one snap into the readable form.',
   '',
   '- Percent-encoded spaces: [Note with spaces](../01%20Angle%20bracket%20links/A%20folder%20with%20spaces/Note%20with%20spaces.md)',
@@ -61,7 +61,7 @@ const MESSY_CONTENT = [
  * and convert again to see the difference.
  *
  * Manual equivalent: change the same option in
- * **Settings -> Community plugins -> `Better Markdown Links`**.
+ * **Settings -> Community plugins -> `Advanced Link Format`**.
  */
 export async function changeSettings(app: App, patch: DemoSettingsPatch): Promise<void> {
   await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: patch });
@@ -71,7 +71,7 @@ export async function changeSettings(app: App, patch: DemoSettingsPatch): Promis
 /**
  * Runs the convert command on the active note.
  *
- * Manual equivalent: `Better Markdown Links: Convert links in current file` in the Command Palette.
+ * Manual equivalent: `Advanced Link Format: Convert links in current file` in the Command Palette.
  */
 export function convertLinksInCurrentFile(app: App): void {
   app.commands.executeCommandById(`${PLUGIN_ID}:convert-links-in-current-file`);
@@ -81,7 +81,7 @@ export function convertLinksInCurrentFile(app: App): void {
  * Runs the convert command on the active note's folder, which shows the preview of the run first while the
  * **Should preview bulk conversions** setting is on.
  *
- * Manual equivalent: `Better Markdown Links: Convert links in current folder` in the Command Palette.
+ * Manual equivalent: `Advanced Link Format: Convert links in current folder` in the Command Palette.
  */
 export function convertLinksInCurrentFolder(app: App): void {
   app.commands.executeCommandById(`${PLUGIN_ID}:convert-links-in-current-folder`);
@@ -128,7 +128,7 @@ async function openDemoNote(app: App, folderPath: string, notePath: string, cont
 const EMBEDDED_CONTENT = [
   '# Embedded links',
   '',
-  'Every link below is an embed. Run **Better Markdown Links: Demote embeds to links in current file**',
+  'Every link below is an embed. Run **Advanced Link Format: Demote embeds to links in current file**',
   'and watch each `!` disappear while the target and the alias stay put.',
   '',
   '- A plain embed: ![](<../01 Angle bracket links/A folder with spaces/Note with spaces.md>)',
@@ -197,7 +197,7 @@ const UNRESOLVED_CONTENT = [
 /**
  * Runs the demote command on the active note.
  *
- * Manual equivalent: `Better Markdown Links: Demote embeds to links in current file` in the Command
+ * Manual equivalent: `Advanced Link Format: Demote embeds to links in current file` in the Command
  * Palette.
  */
 export function demoteEmbedsInCurrentFile(app: App): void {
@@ -257,7 +257,7 @@ const WIKILINK_CONTENT = [
 /**
  * Runs the force-Markdown convert command on the active note.
  *
- * Manual equivalent: `Better Markdown Links: Convert links to Markdown in current file` in the Command
+ * Manual equivalent: `Advanced Link Format: Convert links to Markdown in current file` in the Command
  * Palette.
  */
 export function convertLinksToMarkdownInCurrentFile(app: App): void {
@@ -292,7 +292,7 @@ const PATH_STYLE_CONTENT = [
 /**
  * Runs the force-relative convert command on the active note.
  *
- * Manual equivalent: `Better Markdown Links: Convert link paths to relative in current file` in the
+ * Manual equivalent: `Advanced Link Format: Convert link paths to relative in current file` in the
  * Command Palette.
  */
 export function convertLinkPathsToRelativeInCurrentFile(app: App): void {
@@ -377,7 +377,7 @@ interface LinkPathStylePatch {
  * wikilink has no angle brackets to show. So this switches **Link style** to Markdown first.
  *
  * Manual equivalent: set **Link style** to **Markdown** and toggle **Should use angle brackets** in
- * **Settings -> Community plugins -> `Better Markdown Links`**, then type a link with `[[` in any note.
+ * **Settings -> Community plugins -> `Advanced Link Format`**, then type a link with `[[` in any note.
  */
 export async function writeAngleBracketLinks(app: App, shouldUseAngleBrackets: boolean): Promise<void> {
   await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { linkStyleMode: 'Markdown', shouldUseAngleBrackets } });
@@ -410,7 +410,7 @@ export async function writeAngleBracketLinks(app: App, shouldUseAngleBrackets: b
  *
  * Manual equivalent: set **Link style** to **Markdown**, pick the **Link path style**, and toggle
  * **Should use leading dot for relative paths** or **Should use leading slash for absolute paths** in
- * **Settings -> Community plugins -> `Better Markdown Links`**, then type a link with `[[` in any note.
+ * **Settings -> Community plugins -> `Advanced Link Format`**, then type a link with `[[` in any note.
  */
 export async function writeLinksWithPathStyle(app: App, patch: LinkPathStylePatch): Promise<void> {
   await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { ...patch, linkStyleMode: 'Markdown' } });
@@ -503,7 +503,7 @@ const GUIDE_HEADINGS = [
  * Switches **Link style** to Markdown as well, for the same reason as {@link writeAngleBracketLinks}.
  *
  * Manual equivalent: set **Link style** to **Markdown** and turn on **Should use GitHub heading anchors**
- * in **Settings -> Community plugins -> `Better Markdown Links`**, then type `[[Guide#` in any note.
+ * in **Settings -> Community plugins -> `Advanced Link Format`**, then type `[[Guide#` in any note.
  */
 export async function writeHeadingAnchorLinks(app: App): Promise<void> {
   await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { linkStyleMode: 'Markdown', shouldUseGitHubHeadingAnchors: true } });
@@ -554,7 +554,7 @@ const TITLED_NOTES = [
  * Sets **Title property** to `title` first, in case an earlier experiment changed it.
  *
  * Manual equivalent: set **Title property** to `title` in
- * **Settings -> Community plugins -> `Better Markdown Links`**, then type `[[Release notes` in any note.
+ * **Settings -> Community plugins -> `Advanced Link Format`**, then type `[[Release notes` in any note.
  */
 export async function writeTitledLinks(app: App): Promise<void> {
   await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { titleProperty: 'title' } });

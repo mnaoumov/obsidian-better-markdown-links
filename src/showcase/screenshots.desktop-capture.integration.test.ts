@@ -148,7 +148,7 @@ describe('desktop store screenshots', () => {
   });
 
   it('3 - converting what is already there', async () => {
-    await openCommandPalette('Convert links');
+    await openCommandPalette('Convert link');
     await shoot(3, 'Convert one note, one folder, or the whole vault');
   });
 });

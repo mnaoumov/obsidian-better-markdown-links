@@ -1,18 +1,18 @@
 # Convert links
 
-Beyond formatting new links, `Better Markdown Links` can rewrite links that already exist so they match the configured style (angle brackets, leading dots, normalized `file://` links, and so on).
+Beyond formatting new links, `Advanced Link Format` can rewrite links that already exist so they match the configured style (angle brackets, leading dots, normalized `file://` links, and so on).
 
 ## On demand
 
 Four style-agnostic commands are available in the Command Palette (four more force the Markdown style - see [Forcing Markdown links](#forcing-markdown-links) below - and four more force relative paths - see [Forcing a link path style](#forcing-a-link-path-style)):
 
-- `Better Markdown Links: Convert links in current selection`
+- `Advanced Link Format: Convert links in current selection`
   - rewrites only the links inside what you have selected (also available by right-clicking inside the editor). The command is greyed out when nothing is selected, so it can never be mistaken for the whole-note one. A link the selection covers only partly is left alone, and links in frontmatter are never in a selection.
-- `Better Markdown Links: Convert links in current file`
+- `Advanced Link Format: Convert links in current file`
   - rewrites links in the active note.
-- `Better Markdown Links: Convert links in current folder`
+- `Advanced Link Format: Convert links in current folder`
   - rewrites every note in a folder (also available by right-clicking a folder in the File Explorer).
-- `Better Markdown Links: Convert links in entire vault`
+- `Advanced Link Format: Convert links in entire vault`
   - rewrites the whole vault at once.
 
 A link inside a heading, such as `## [[Target]] notes`, is always left exactly as written, by these commands and by automatic conversion alike. It is part of the heading's text, so rewriting it would rename the heading and break every `#heading` link pointing at it.
@@ -35,7 +35,7 @@ caption: Convert links in the current file
 require('/demoSetup.ts').convertLinksInCurrentFile(app);
 ```
 
-Manual equivalent: run `Better Markdown Links: Convert links in current file` from the Command Palette.
+Manual equivalent: run `Advanced Link Format: Convert links in current file` from the Command Palette.
 
 Each link snaps into the readable form shown in [01 Angle bracket links](<./01 Angle bracket links.md>) and [02 Relative links](<./02 Relative links.md>). Press the first button again to get the messy note back and try a different setting.
 
@@ -52,7 +52,7 @@ caption: Convert links in the current folder
 require('/demoSetup.ts').convertLinksInCurrentFolder(app);
 ```
 
-Manual equivalent: run `Better Markdown Links: Convert links in current folder` from the Command Palette.
+Manual equivalent: run `Advanced Link Format: Convert links in current folder` from the Command Palette.
 
 The **Should preview bulk conversions** setting (`shouldPreviewBulkConversions`, on by default) turns the preview off, for a vault whose runs you would rather start at once. The convert-to-Markdown, convert-paths-to-relative and demote-embeds runs over a folder or the vault preview the same way.
 
@@ -92,7 +92,7 @@ caption: Back to the default (on save command)
 await require('/demoSetup.ts').changeSettings(app, { linkConversionMode: 'OnSaveCommand' });
 ```
 
-Manual equivalent: pick from the **Convert links** dropdown in **Settings -> Community plugins -> `Better Markdown Links`**.
+Manual equivalent: pick from the **Convert links** dropdown in **Settings -> Community plugins -> `Advanced Link Format`**.
 
 ## Forcing Markdown links
 
@@ -109,10 +109,10 @@ The **Link style** setting (`linkStyleMode`) decides which style is written:
 
 Four commands force the Markdown style for a single run, leaving the setting alone - the replacement for **Replace all wikilinks with markdown links** and its siblings from [Consistent Attachments and Links](https://github.com/dy-sh/obsidian-consistent-attachments-and-links):
 
-- `Better Markdown Links: Convert links to Markdown in current selection`
-- `Better Markdown Links: Convert links to Markdown in current file`
-- `Better Markdown Links: Convert links to Markdown in current folder`
-- `Better Markdown Links: Convert links to Markdown in entire vault`
+- `Advanced Link Format: Convert links to Markdown in current selection`
+- `Advanced Link Format: Convert links to Markdown in current file`
+- `Advanced Link Format: Convert links to Markdown in current folder`
+- `Advanced Link Format: Convert links to Markdown in entire vault`
 
 The button writes a note of plain wikilinks and opens it:
 
@@ -139,7 +139,7 @@ caption: Convert links to Markdown (wikilinks do not)
 require('/demoSetup.ts').convertLinksToMarkdownInCurrentFile(app);
 ```
 
-Manual equivalent: run `Better Markdown Links: Convert links to Markdown in current file` from the Command Palette.
+Manual equivalent: run `Advanced Link Format: Convert links to Markdown in current file` from the Command Palette.
 
 The same thing permanently, by setting rather than by command:
 
@@ -157,7 +157,7 @@ caption: Back to the default (follow the Obsidian setting)
 await require('/demoSetup.ts').changeSettings(app, { linkStyleMode: 'ObsidianSettingsDefault' });
 ```
 
-Manual equivalent: pick from the **Link style** dropdown in **Settings -> Community plugins -> `Better Markdown Links`**.
+Manual equivalent: pick from the **Link style** dropdown in **Settings -> Community plugins -> `Advanced Link Format`**.
 
 ### Wikilinks in properties
 
@@ -179,7 +179,7 @@ caption: Let Bases read property markdown links as text
 await require('/demoSetup.ts').changeSettings(app, { shouldTreatFrontmatterMarkdownLinksAsLinksInBases: false });
 ```
 
-Manual equivalent: toggle **Should treat frontmatter markdown links as links in Bases** in **Settings -> Community plugins -> `Better Markdown Links`**.
+Manual equivalent: toggle **Should treat frontmatter markdown links as links in Bases** in **Settings -> Community plugins -> `Advanced Link Format`**.
 
 Still, by default neither the Markdown style nor the convert-to-Markdown commands touch a wikilink in a note's properties: its path style is still converted, but it stays a wikilink, because converting rewrites your notes. The wikilinks note above has a `related` property to show it. The **Should convert frontmatter wikilinks to markdown** setting (`shouldConvertFrontmatterWikilinksToMarkdown`) converts them too. A property holding several links in one value still needs [`Frontmatter Markdown Links`](https://github.com/mnaoumov/obsidian-frontmatter-markdown-links).
 
@@ -197,7 +197,7 @@ caption: Leave property wikilinks alone (the default)
 await require('/demoSetup.ts').changeSettings(app, { shouldConvertFrontmatterWikilinksToMarkdown: false });
 ```
 
-Manual equivalent: toggle **Should convert frontmatter wikilinks to markdown** in **Settings -> Community plugins -> `Better Markdown Links`**.
+Manual equivalent: toggle **Should convert frontmatter wikilinks to markdown** in **Settings -> Community plugins -> `Advanced Link Format`**.
 
 ## Forcing a link path style
 
@@ -220,10 +220,10 @@ A relative path is always rewritten as the shortest relative path to its target.
 
 Four commands force the relative style for a single run, leaving the setting alone - the replacement for **Convert all link paths to relative** and its siblings from [Consistent Attachments and Links](https://github.com/dy-sh/obsidian-consistent-attachments-and-links):
 
-- `Better Markdown Links: Convert link paths to relative in current selection`
-- `Better Markdown Links: Convert link paths to relative in current file`
-- `Better Markdown Links: Convert link paths to relative in current folder`
-- `Better Markdown Links: Convert link paths to relative in entire vault`
+- `Advanced Link Format: Convert link paths to relative in current selection`
+- `Advanced Link Format: Convert link paths to relative in current file`
+- `Advanced Link Format: Convert link paths to relative in current folder`
+- `Advanced Link Format: Convert link paths to relative in entire vault`
 
 The button writes a note whose links name their targets by bare file name and by vault-absolute path, and opens it:
 
@@ -243,7 +243,7 @@ caption: Convert link paths to relative
 require('/demoSetup.ts').convertLinkPathsToRelativeInCurrentFile(app);
 ```
 
-Manual equivalent: run `Better Markdown Links: Convert link paths to relative in current file` from the Command Palette.
+Manual equivalent: run `Advanced Link Format: Convert link paths to relative in current file` from the Command Palette.
 
 The same thing permanently, by setting rather than by command:
 
@@ -268,7 +268,7 @@ caption: Back to the default link path style
 await require('/demoSetup.ts').changeSettings(app, { linkPathStyleMode: 'ObsidianSettingsDefault' });
 ```
 
-Manual equivalent: pick from the **Link path style** dropdown in **Settings -> Community plugins -> `Better Markdown Links`**.
+Manual equivalent: pick from the **Link path style** dropdown in **Settings -> Community plugins -> `Advanced Link Format`**.
 
 ## Links that do not resolve
 
@@ -317,7 +317,7 @@ caption: Back to the defaults (both off)
 await require('/demoSetup.ts').changeSettings(app, { shouldCreateMissingNotes: false, shouldResolveLinksViaAliases: false });
 ```
 
-Manual equivalent: toggle the two settings in **Settings -> Community plugins -> `Better Markdown Links`**, then run `Better Markdown Links: Convert links in current file`.
+Manual equivalent: toggle the two settings in **Settings -> Community plugins -> `Advanced Link Format`**, then run `Advanced Link Format: Convert links in current file`.
 
 ## Leaving chosen links alone
 
@@ -357,7 +357,7 @@ caption: Exclude no link targets (the default)
 await require('/demoSetup.ts').changeSettings(app, { excludeLinkTargetPaths: [] });
 ```
 
-Manual equivalent: add `*.base` to **Exclude link target paths** in **Settings -> Community plugins -> `Better Markdown Links`**, then run `Better Markdown Links: Convert links to Markdown in current file`.
+Manual equivalent: add `*.base` to **Exclude link target paths** in **Settings -> Community plugins -> `Advanced Link Format`**, then run `Advanced Link Format: Convert links to Markdown in current file`.
 
 ## File link normalization
 
