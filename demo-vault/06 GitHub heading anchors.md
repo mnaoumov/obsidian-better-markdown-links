@@ -2,7 +2,7 @@
 
 Obsidian and `GitHub` disagree about how a link reaches a heading. Obsidian matches the heading's text, so it writes `[Upgrading](<Guide.md#Upgrading>)`. `GitHub` gives every heading an anchor of its own - lowercased, punctuation dropped, spaces turned into hyphens, and `-1`, `-2` added to a repeated one - so it expects `[Upgrading](Guide.md#upgrading)`. A vault published to `GitHub` therefore loses its heading links, and a note copied in from `GitHub` loses its links in Obsidian.
 
-`Better Markdown Links` closes the gap from both ends:
+`Advanced Link Format` closes the gap from both ends:
 
 - **Should resolve `GitHub` heading anchors** (default on) makes Obsidian follow, embed and preview a link whose heading part is a `GitHub` anchor, whenever Obsidian itself finds no heading by that text.
 - **Should use `GitHub` heading anchors** (default off) writes the anchor whenever the plugin writes a markdown link to a heading: a link you type, and every conversion. Wikilinks keep Obsidian's own form, since `GitHub` does not render them anyway.
@@ -25,7 +25,7 @@ caption: Write heading links as GitHub anchors
 await require('/demoSetup.ts').writeHeadingAnchorLinks(app);
 ```
 
-Manual equivalent: set **Link style** to **Markdown** and turn on **Should use `GitHub` heading anchors** in **Settings -> Community plugins -> `Better Markdown Links`**, then type `[[Guide#` in any note and pick a heading.
+Manual equivalent: set **Link style** to **Markdown** and turn on **Should use `GitHub` heading anchors** in **Settings -> Community plugins -> `Advanced Link Format`**, then type `[[Guide#` in any note and pick a heading.
 
 To rewrite the heading links a note already has, run `Convert links in current file` from [03 Convert links](<./03 Convert links.md>) with the setting on.
 

@@ -1,6 +1,6 @@
 # Start here
 
-Welcome to the [Better Markdown Links](https://github.com/mnaoumov/obsidian-better-markdown-links/) demo vault. This plugin makes Obsidian generate cleaner, more portable Markdown links: it wraps paths with spaces in **angle brackets**, makes relative links explicit with a leading `./`, normalizes external `file://` links, and can convert existing links in a note, a folder, or the whole vault.
+Welcome to the [Advanced Link Format](https://github.com/mnaoumov/obsidian-better-markdown-links/) demo vault. The plugin was named `Better Markdown Links` before 6.10.0. It makes Obsidian generate cleaner, more portable Markdown links: it wraps paths with spaces in **angle brackets**, makes relative links explicit with a leading `./`, normalizes external `file://` links, and can convert existing links in a note, a folder, or the whole vault.
 
 ## Your first two minutes
 

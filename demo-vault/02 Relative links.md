@@ -1,6 +1,6 @@
 # Relative links
 
-Obsidian can [resolve a relative path as if it were absolute](https://forum.obsidian.md/t/add-settings-to-control-link-resolution-mode/69560), so the same link behaves differently in Obsidian and in other Markdown editors. `Better Markdown Links` fixes this by making relative links explicit.
+Obsidian can [resolve a relative path as if it were absolute](https://forum.obsidian.md/t/add-settings-to-control-link-resolution-mode/69560), so the same link behaves differently in Obsidian and in other Markdown editors. `Advanced Link Format` fixes this by making relative links explicit.
 
 - **Should use leading dot for relative paths** (default on) prepends `./`, so a relative link reads `[Deep note](<./Targets/Nested folder/Deep note.md>)` instead of the ambiguous `[Deep note](<Targets/Nested folder/Deep note.md>)`.
 - **Should use leading slash for absolute paths** (default on) prepends `/` for vault-absolute links, e.g. `[Simple note](</Targets/Simple note.md>)`.
@@ -44,7 +44,7 @@ await require('/demoSetup.ts').writeLinksWithPathStyle(app, { linkPathStyleMode:
 
 Without the leading dot, `Targets/Simple note.md` could mean a folder beside this note or one at the vault root - the ambiguity the dot removes.
 
-Manual equivalent: set **Link style** to **Markdown**, pick the **Link path style**, and toggle **Should use leading dot for relative paths** or **Should use leading slash for absolute paths** in **Settings -> Community plugins -> `Better Markdown Links`**, then type a link with `[[` in any note.
+Manual equivalent: set **Link style** to **Markdown**, pick the **Link path style**, and toggle **Should use leading dot for relative paths** or **Should use leading slash for absolute paths** in **Settings -> Community plugins -> `Advanced Link Format`**, then type a link with `[[` in any note.
 
 ```code-button
 ---
@@ -87,4 +87,4 @@ The change applies everywhere Obsidian follows a link: opening, embeds, hover pr
 
 **Should resolve unique names when strict** (default off) is the middle ground, for a vault where links keep arriving as bare names, typed by hand or written by an AI tool. With it on, `[[Simple note]]` resolves here even under strict resolution, because exactly one `Simple note.md` exists in this vault. So the convert commands can turn it into a path, and a rename follows it. Create a second `Simple note.md` and it goes unresolved again, rather than leading to a guess. A link with a folder in it is never searched for.
 
-Manual equivalent: toggle **Should resolve links strictly** and **Should resolve unique names when strict** in **Settings -> Community plugins -> `Better Markdown Links`**.
+Manual equivalent: toggle **Should resolve links strictly** and **Should resolve unique names when strict** in **Settings -> Community plugins -> `Advanced Link Format`**.

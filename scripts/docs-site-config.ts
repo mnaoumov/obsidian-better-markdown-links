@@ -9,5 +9,5 @@ import type { PluginDocsSiteConfig } from '@mnaoumov/obsidian-dev-toolkit/docs-s
 export const DOCS_SITE_CONFIG: PluginDocsSiteConfig = {
   repo: 'obsidian-better-markdown-links',
   repoHomepage: 'set',
-  title: 'Better Markdown Links'
+  title: 'Advanced Link Format'
 };

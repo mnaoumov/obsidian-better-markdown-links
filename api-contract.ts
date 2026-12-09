@@ -1,7 +1,7 @@
 /**
  * @file
  *
- * The runtime half of `Better Markdown Links`' published API: its CONTRACT, one entry per method of
+ * The runtime half of `Advanced Link Format`' published API: its CONTRACT, one entry per method of
  * {@link BetterMarkdownLinksApi}, each with a schema over the argument list and a schema over the value the method
  * returns.
  *

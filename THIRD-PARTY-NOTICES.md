@@ -1,6 +1,6 @@
 # Third-party notices
 
-`Better Markdown Links` includes code adapted from the following project.
+`Advanced Link Format` includes code adapted from the following project.
 
 ## Embed Link Converter
 
