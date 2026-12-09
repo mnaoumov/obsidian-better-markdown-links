@@ -34,6 +34,7 @@ interface DemoSettingsPatch {
   readonly shouldUseGitHubHeadingAnchors?: boolean;
   readonly shouldUseLeadingDotForRelativePaths?: boolean;
   readonly shouldUseLeadingSlashForAbsolutePaths?: boolean;
+  readonly titleProperty?: string;
 }
 
 // Deliberately written the way Obsidian and older notes write them: percent-encoded spaces, no angle
@@ -364,6 +365,7 @@ interface LinkPathStylePatch {
   readonly linkPathStyleMode: 'AbsolutePathInVault' | 'RelativePathToTheSource';
   readonly shouldUseLeadingDotForRelativePaths?: boolean;
   readonly shouldUseLeadingSlashForAbsolutePaths?: boolean;
+  readonly titleProperty?: string;
 }
 
 /**
@@ -534,4 +536,42 @@ function joinVaultPath(folderPath: string, relativePath: string): string {
   }
 
   return parts.join('/');
+}
+
+const LINK_TITLES_FOLDER_PATH = 'Materials/07 Link titles';
+const LINK_TITLES_NOTE_PATH = `${LINK_TITLES_FOLDER_PATH}/Fresh titled links.md`;
+
+// Each titled note of the page, beside the title its new link must show.
+const TITLED_NOTES = [
+  { path: `${LINK_TITLES_FOLDER_PATH}/Release notes 2026-12.md`, title: 'What changed in December' },
+  { path: `${LINK_TITLES_FOLDER_PATH}/Recipes/Recipes.md`, title: 'Family recipes' }
+] as const;
+
+/**
+ * Writes a note holding a fresh link to each titled note of the page, each generated the way Obsidian
+ * generates a link you type or drop, and opens it. Fails loudly when a link does not show its note's title.
+ *
+ * Sets **Title property** to `title` first, in case an earlier experiment changed it.
+ *
+ * Manual equivalent: set **Title property** to `title` in
+ * **Settings -> Community plugins -> `Better Markdown Links`**, then type `[[Release notes` in any note.
+ */
+export async function writeTitledLinks(app: App): Promise<void> {
+  await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { titleProperty: 'title' } });
+  const links = TITLED_NOTES.map(({ path, title }) => {
+    const target = app.vault.getFileByPath(path);
+    if (!target) {
+      throw new Error(`The demo target ${path} is missing`);
+    }
+
+    const link = app.fileManager.generateMarkdownLink(target, LINK_TITLES_NOTE_PATH);
+    if (!link.includes(title)) {
+      throw new Error(`Expected ${link} to show the title ${title}`);
+    }
+
+    return link;
+  });
+
+  await openDemoNote(app, LINK_TITLES_FOLDER_PATH, LINK_TITLES_NOTE_PATH, ['# Fresh titled links', '', ...links.map((link) => `- ${link}`), ''].join('\n'));
+  new Notice('Fresh links written. Each one shows its note\'s title, not its file name.');
 }

@@ -1,4 +1,4 @@
-# Churny / runtime-generated Obsidian state.
+# Frequently changing, runtime-generated Obsidian state.
 .obsidian/workspace.json
 .obsidian/hotkeys.json
 
@@ -18,3 +18,6 @@ Materials/03 Convert links/
 # Created by the demo buttons in `01 Angle bracket links.md` and `02 Relative links.md`.
 Materials/01 Angle bracket links/Fresh links.md
 Materials/02 Relative links/Fresh links.md
+
+# Created by the demo button in `07 Link titles.md`.
+Materials/07 Link titles/Fresh titled links.md

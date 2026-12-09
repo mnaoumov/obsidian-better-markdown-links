@@ -257,7 +257,8 @@ describe('LinkConverter', () => {
         pluginNoticeComponent: context.pluginNoticeComponent,
         resourceLockComponent: context.resourceLockComponent,
         shouldSkipReference: null,
-        shouldSkipReferencesInHeadings: true
+        shouldSkipReferencesInHeadings: true,
+        titleProperty: ''
       });
     });
 

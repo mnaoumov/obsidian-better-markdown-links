@@ -228,6 +228,7 @@ interface LinkStylePassOptions extends LinkPathStyleParams {
   readonly newSourcePathOrFile: TFile;
   readonly shouldSkipReference: ReferencePredicate;
   readonly shouldSkipReferencesInHeadings: true;
+  readonly titleProperty: '';
 }
 
 type ReferencePredicate = ((reference: Reference) => boolean) | null;
@@ -528,6 +529,9 @@ export class LinkConverter {
         // A link inside a heading is part of the heading's text, so converting it would change the heading and
         // break every `#heading` link to it (issue #44). The automatic-conversion probe skips the same links.
         shouldSkipReferencesInHeadings: true,
+        // An existing link keeps its text. Without an explicit `''`, the `titleProperty` default this plugin registers
+        // for GENERATED links would give every alias-less wikilink to a titled note a `|title` on conversion.
+        titleProperty: '',
         ...linkPathStyleParams
       }
     };

@@ -119,7 +119,8 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
             shouldIncludeAttachmentExtensionToEmbedAlias: settings.shouldIncludeAttachmentExtensionToEmbedAlias,
             shouldUseAngleBrackets: settings.shouldUseAngleBrackets,
             shouldUseLeadingDotForRelativePaths: settings.shouldUseLeadingDotForRelativePaths,
-            shouldUseLeadingSlashForAbsolutePaths: settings.shouldUseLeadingSlashForAbsolutePaths
+            shouldUseLeadingSlashForAbsolutePaths: settings.shouldUseLeadingSlashForAbsolutePaths,
+            titleProperty: settings.titleProperty
           }));
         }
       })
@@ -251,6 +252,8 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
           }),
           newSourcePathOrFile: file,
           reference: link,
+          // As `LinkConverter` passes it: an existing link keeps its text, so the title-property default stays out.
+          titleProperty: '',
           ...linkPathStyleParams
         }));
         // The heading-anchor pass LinkConverter runs after the style pass, applied to that pass's answer.

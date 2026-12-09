@@ -43,6 +43,7 @@ const EXPECTED_BOUND_PROPERTIES = [
   'linkConversionMode',
   'shouldAllowEmptyEmbedAlias',
   'shouldIncludeAttachmentExtensionToEmbedAlias',
+  'titleProperty',
   'linkStyleMode',
   'shouldConvertFrontmatterWikilinksToMarkdown',
   'shouldTreatFrontmatterMarkdownLinksAsLinksInBases',

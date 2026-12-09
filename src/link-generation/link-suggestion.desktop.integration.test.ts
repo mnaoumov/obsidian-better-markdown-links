@@ -254,7 +254,9 @@ describe('[[ autocomplete link style (Desktop)', () => {
       useMarkdownLinks: true
     });
 
-    expect(content).toBe(`---\nrelated: [[./target with space]]${CURSOR_MARKER}\n---\nbody\n`);
+    // The `|target with space` caption is the title-property default: a path wikilink shows its display name, which is
+    // the base name for a note with no `title`.
+    expect(content).toBe(`---\nrelated: [[./target with space|target with space]]${CURSOR_MARKER}\n---\nbody\n`);
   });
 
   it('should quote a markdown link typed as a frontmatter property value when frontmatter wikilinks are converted', async () => {
@@ -295,7 +297,7 @@ describe('[[ autocomplete link style (Desktop)', () => {
   });
 
   it.each([
-    [false, '[[./target with space]]', './target with space'],
+    [false, '[[./target with space|target with space]]', './target with space'],
     [true, '[target with space](<./target with space.md>)', './target with space.md']
   ])(
     'should commit a link chosen in the Properties panel in the configured style (frontmatter wikilinks converted: %s)',

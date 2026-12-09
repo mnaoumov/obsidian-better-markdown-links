@@ -150,14 +150,31 @@ describe('rewriteAutocompleteTransaction', () => {
       changes: [{ from: at(LINK_START_CH), text: '[target with space](<./target with space.md>)', to: at(LINK_START_CH + 5) }],
       selection: { from: at(LINK_START_CH + 45), to: at(LINK_START_CH + 45) }
     });
+    // Core's caption is the base name, which is no choice of the user's: it is dropped, so the library's default text
+    // (the `titleProperty` value, a folder note's folder name, else the base name) applies.
     expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledExactlyOnceWith({
-      alias: 'target with space',
       app,
       isEmbed: false,
       sourcePathOrFile: 'folder/source.md',
       subpath: '',
       targetPathOrFile: app.vault.getFileByPath('folder/target with space.md')
     });
+  });
+
+  it('should keep a markdown caption that is not the base name', () => {
+    const text = '[Custom caption](target%20with%20space.md)';
+
+    rewrite(app, insertion(text, LINK_START_CH + text.length));
+
+    expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledWith(expect.objectContaining({ alias: 'Custom caption' }));
+  });
+
+  it('should keep the heading caption of a markdown link with a subpath', () => {
+    const text = '[Section one](target%20with%20space.md#Section%20one)';
+
+    rewrite(app, insertion(text, LINK_START_CH + text.length));
+
+    expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledWith(expect.objectContaining({ alias: 'Section one', subpath: '#Section one' }));
   });
 
   it('should pass the decoded heading subpath and no alias for a finished wikilink', () => {

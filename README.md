@@ -48,7 +48,7 @@ More: [Relative links](https://mnaoumov.dev/obsidian-better-markdown-links/guide
 
 ### Convert links
 
-Convert the links already in a selection, a note, a folder or the whole vault, on command or automatically as you save. A folder or vault run shows every line it would rewrite before it writes anything, and in a vault kept in `git` it becomes one commit you can undo. The same commands can force Markdown links or a path style whatever Obsidian's own settings say, resolve links by alias or create the missing notes, and leave chosen links alone.
+Convert the links already in a selection, a note, a folder or the whole vault, on command or automatically as you save. A folder or vault run shows every line it would rewrite before it writes anything, and in a vault kept in `git` it becomes one commit you can undo. The same commands can force Markdown links or a path style whatever Obsidian's own settings say, resolve links by alias or create the missing notes, leave chosen links alone, and strip the `!` off embeds so an embedded note or image becomes a plain link.
 
 <!-- markdownlint-disable MD033 -->
 
@@ -56,19 +56,19 @@ Convert the links already in a selection, a note, a folder or the whole vault, o
 
 <!-- markdownlint-enable MD033 -->
 
-More: [Convert links](https://mnaoumov.dev/obsidian-better-markdown-links/guides/convert-links/)
-
-### Demote embeds
-
-Strip the `!` off every embed in a selection, a note, a folder or the vault, so an embedded note or image becomes a plain link.
-
-More: [Demote embeds](https://mnaoumov.dev/obsidian-better-markdown-links/guides/demote-embeds/)
+More: [Convert links](https://mnaoumov.dev/obsidian-better-markdown-links/guides/convert-links/), [Demote embeds](https://mnaoumov.dev/obsidian-better-markdown-links/guides/demote-embeds/)
 
 ### `GitHub` heading anchors
 
 Follow `[x](note.md#my-heading)` the way `GitHub` does, and optionally write heading links that way too, so they work on `GitHub` and in Obsidian alike.
 
 More: [GitHub heading anchors](https://mnaoumov.dev/obsidian-better-markdown-links/guides/github-heading-anchors/)
+
+### Link titles
+
+A new link shows the note's `title` property rather than its file name: `[[2026-12-01|What changed in December]]`, `[What changed in December](<2026-12-01.md>)`. The property is a setting, and links you already have keep their text.
+
+More: [Link titles](https://mnaoumov.dev/obsidian-better-markdown-links/guides/link-titles/)
 
 ## Documentation
 
