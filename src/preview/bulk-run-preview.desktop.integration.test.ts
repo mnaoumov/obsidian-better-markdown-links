@@ -89,14 +89,14 @@ const vaultPath = getTemporaryVault().path;
 
 afterAll(async () => {
   await evalInObsidian({
-    async callback({ app, defaultMode, folderPath, pluginId }): Promise<void> {
+    async callback({ app, defaultMode, folderPath, lib: { getVaultConfigOverride }, pluginId }): Promise<void> {
       const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
       await (settingTab as TestableSettingsTab | undefined)?.pluginSettingsComponent.editAndSave((settings) => {
         settings.linkConversionMode = defaultMode;
         settings.shouldCreateMissingNotes = false;
         settings.shouldPreviewBulkConversions = true;
       });
-      app.vault.setConfig('newFileLocation', 'root');
+      await getVaultConfigOverride()?.restore();
       const folder = app.vault.getFolderByPath(folderPath);
       if (folder) {
         await app.fileManager.trashFile(folder);
@@ -146,6 +146,7 @@ async function runPreviewScenario(shouldConfirm: boolean): Promise<PreviewScenar
       folderPath,
       lib: {
         clickElement,
+        useVaultConfig,
         waitUntil
       },
       missingNotePath,
@@ -161,10 +162,8 @@ async function runPreviewScenario(shouldConfirm: boolean): Promise<PreviewScenar
         return activeDocument.querySelector<HTMLElement>(`.${previewCssClass}`);
       }
 
-      app.vault.setConfig('useMarkdownLinks', true);
-      app.vault.setConfig('newLinkFormat', 'relative');
-      // A missing note is created beside the note that links to it.
-      app.vault.setConfig('newFileLocation', 'current');
+      // A missing note is created beside the note that links to it (newFileLocation).
+      await useVaultConfig({ values: { newFileLocation: 'current', newLinkFormat: 'relative', useMarkdownLinks: true } });
 
       const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
       if (!settingTab) {

@@ -257,6 +257,7 @@ async function runHandover(isApplied: boolean): Promise<HandoverProbeResult> {
         let bag = Reflect.get(window, STATE_BAG_KEY) as Record<string, RegistryWrapper> | undefined;
         if (!bag) {
           bag = {};
+          // eslint-disable-next-line typescript-dev-toolkit/no-top-level-global -- `obsidian-lib`'s own realm state bag, which the plugin under test reads; not a global of this project.
           Reflect.set(window, STATE_BAG_KEY, bag);
         }
 

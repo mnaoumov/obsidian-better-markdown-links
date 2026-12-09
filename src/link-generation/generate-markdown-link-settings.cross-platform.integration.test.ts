@@ -236,9 +236,8 @@ describe('generateMarkdownLink settings', () => {
  */
 async function generate(params: GenerateParams): Promise<string> {
   return evalInObsidian({
-    async callback({ app, isEmbed, newLinkFormat, pluginId, settingsOverrides, sourcePath, targetPath }): Promise<string> {
-      app.vault.setConfig('useMarkdownLinks', true);
-      app.vault.setConfig('newLinkFormat', newLinkFormat);
+    async callback({ app, isEmbed, lib: { useVaultConfig }, newLinkFormat, pluginId, settingsOverrides, sourcePath, targetPath }): Promise<string> {
+      await useVaultConfig({ values: { newLinkFormat, useMarkdownLinks: true } });
 
       const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
       if (!settingTab) {

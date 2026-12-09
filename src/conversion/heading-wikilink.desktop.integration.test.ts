@@ -97,14 +97,13 @@ ${CONVERTED_BODY_LINK}
  */
 async function runScenario(): Promise<ScenarioResult> {
   return evalInObsidian({
-    async callback({ app, convertedBodyLink, inboundPath, linkStyleMode, mode, obsidianModule, pluginId, sourcePath, targetPath, unconvertedContent }): Promise<ScenarioResult> {
+    async callback({ app, convertedBodyLink, inboundPath, lib: { useVaultConfig }, linkStyleMode, mode, obsidianModule, pluginId, sourcePath, targetPath, unconvertedContent }): Promise<ScenarioResult> {
       const EDITOR_WAIT_ATTEMPTS = 50;
       const EDITOR_WAIT_INTERVAL_IN_MILLISECONDS = 50;
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 5000;
       const SETTLE_POLL_INTERVAL_IN_MILLISECONDS = 100;
 
-      app.vault.setConfig('useMarkdownLinks', true);
-      app.vault.setConfig('newLinkFormat', 'relative');
+      await useVaultConfig({ values: { newLinkFormat: 'relative', useMarkdownLinks: true } });
 
       const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
       if (!settingTab) {

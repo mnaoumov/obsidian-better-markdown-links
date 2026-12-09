@@ -172,9 +172,8 @@ const MISSING_NOTE_PATH = `autocomplete/${MISSING_NOTE_NAME}.md`;
 describe('[[ autocomplete link style (Desktop)', () => {
   beforeAll(async () => {
     await evalInObsidian({
-      async callback({ app, targetContent, targetPath }) {
-        app.vault.setConfig('newLinkFormat', 'relative');
-        app.vault.setConfig('newFileLocation', 'current');
+      async callback({ app, lib: { useVaultConfig }, targetContent, targetPath }) {
+        await useVaultConfig({ values: { newFileLocation: 'current', newLinkFormat: 'relative' } });
 
         const existing = app.vault.getAbstractFileByPath(targetPath);
         if (existing) {
@@ -369,6 +368,7 @@ async function runAutocompleteScenario(params: RunAutocompleteScenarioParams): P
       lib: {
         pressKey,
         typeIntoEditor,
+        useVaultConfig,
         waitUntil
       },
       linkStyleMode,
@@ -426,7 +426,8 @@ async function runAutocompleteScenario(params: RunAutocompleteScenarioParams): P
         return cardEditor;
       }
 
-      app.vault.setConfig('useMarkdownLinks', useMarkdownLinks);
+      // Installing an override restores the suite's own, so its values are repeated here.
+      await useVaultConfig({ values: { newFileLocation: 'current', newLinkFormat: 'relative', useMarkdownLinks } });
 
       const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
       if (!settingTab) {
@@ -523,6 +524,7 @@ async function runPropertiesPanelScenario(params: RunPropertiesPanelScenarioPara
       app,
       lib: {
         pressKey,
+        useVaultConfig,
         waitUntil
       },
       linkStyleMode,
@@ -533,7 +535,8 @@ async function runPropertiesPanelScenario(params: RunPropertiesPanelScenarioPara
       shouldConvertFrontmatterWikilinksToMarkdown,
       sourcePath
     }): Promise<PropertiesPanelScenarioResult> {
-      app.vault.setConfig('useMarkdownLinks', true);
+      // Installing an override restores the suite's own, so its values are repeated here.
+      await useVaultConfig({ values: { newFileLocation: 'current', newLinkFormat: 'relative', useMarkdownLinks: true } });
 
       const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
       if (!settingTab) {

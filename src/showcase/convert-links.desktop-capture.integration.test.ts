@@ -104,16 +104,14 @@ beforeAll(async () => {
     poll({ app }): boolean {
       return app.vault.getFileByPath('Book/Third chapter.md') !== null;
     },
-    start({ app }): void {
+    async start({ app, lib: { useVaultConfig } }): Promise<void> {
       // The note and the palette are the subject, so both sidebars give the frame to them.
       app.workspace.leftSplit.collapse();
       app.workspace.rightSplit.collapse();
 
       // The plugin follows the vault's link settings. Relative Markdown links are where the percent-escapes
       // and the missing `./` show, and they are what the converted links come out as.
-      app.vault.setConfig('useMarkdownLinks', true);
-      app.vault.setConfig('newLinkFormat', 'relative');
-      app.vault.setConfig('showInlineTitle', false);
+      await useVaultConfig({ values: { newLinkFormat: 'relative', showInlineTitle: false, useMarkdownLinks: true } });
       app.updateInlineTitleDisplay();
     },
     timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS,

@@ -58,35 +58,35 @@ const TITLE = 'The Target Title';
 describe('the title property (Desktop)', () => {
   it('should give a generated link the title property value, and nothing once the setting is empty', async () => {
     const result = await evalInObsidian({
-      async callback({ app, pluginId, sourcePath, targetPath, title }): Promise<GenerationResult> {
+      async callback({ app, lib: { withVaultConfig }, pluginId, sourcePath, targetPath, title }): Promise<GenerationResult> {
         const settingsComponent = getSettingsComponent();
         const targetFile = await createTitledTarget();
-        const originalUseMarkdownLinks = app.vault.getConfig('useMarkdownLinks');
 
         try {
           await settingsComponent.editAndSave((settings) => {
             settings.titleProperty = 'title';
           });
-          const wikilink = generate(false);
-          const markdownLink = generate(true);
+          const wikilink = await generate(false);
+          const markdownLink = await generate(true);
 
           await settingsComponent.editAndSave((settings) => {
             settings.titleProperty = '';
           });
-          const wikilinkWithoutProperty = generate(false);
-          const markdownLinkWithoutProperty = generate(true);
+          const wikilinkWithoutProperty = await generate(false);
+          const markdownLinkWithoutProperty = await generate(true);
 
           return { markdownLink, markdownLinkWithoutProperty, wikilink, wikilinkWithoutProperty };
         } finally {
-          app.vault.setConfig('useMarkdownLinks', originalUseMarkdownLinks);
           await settingsComponent.editAndSave((settings) => {
             settings.titleProperty = 'title';
           });
         }
 
-        function generate(shouldUseMarkdownLinks: boolean): string {
-          app.vault.setConfig('useMarkdownLinks', shouldUseMarkdownLinks);
-          return app.fileManager.generateMarkdownLink(targetFile, sourcePath);
+        async function generate(shouldUseMarkdownLinks: boolean): Promise<string> {
+          return await withVaultConfig({
+            callback: () => app.fileManager.generateMarkdownLink(targetFile, sourcePath),
+            values: { useMarkdownLinks: shouldUseMarkdownLinks }
+          });
         }
 
         function getSettingsComponent(): TestableSettingsComponent {
@@ -126,12 +126,11 @@ describe('the title property (Desktop)', () => {
 
   it('should leave an existing alias-less wikilink to a titled note as written when converting', async () => {
     const content = await evalInObsidian({
-      async callback({ app, linkStyleMode, otherPath, pluginId, sourcePath, targetPath, title }): Promise<string> {
+      async callback({ app, lib: { useVaultConfig }, linkStyleMode, otherPath, pluginId, sourcePath, targetPath, title }): Promise<string> {
         const SETTLE_TIMEOUT_IN_MILLISECONDS = 5000;
         const SETTLE_POLL_INTERVAL_IN_MILLISECONDS = 100;
         const otherLink = `[Other](${encodeURI(otherPath)})`;
-        const originalUseMarkdownLinks = app.vault.getConfig('useMarkdownLinks');
-        app.vault.setConfig('useMarkdownLinks', false);
+        const vaultConfigOverride = await useVaultConfig({ values: { useMarkdownLinks: false } });
 
         const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
         if (!settingTab) {
@@ -167,7 +166,7 @@ describe('the title property (Desktop)', () => {
           }
           throw new Error('The note was never converted');
         } finally {
-          app.vault.setConfig('useMarkdownLinks', originalUseMarkdownLinks);
+          await vaultConfigOverride.restore();
         }
       },
       input: {

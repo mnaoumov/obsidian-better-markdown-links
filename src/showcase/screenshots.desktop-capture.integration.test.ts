@@ -89,7 +89,7 @@ beforeAll(async () => {
   await applyObsidianTheme({ theme: 'dark', vaultPath: vaultPath() });
 
   await evalInObsidian({
-    async callback({ app, lib: { waitUntil }, subjectNotePath }) {
+    async callback({ app, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
       /*
        * Under the transport's ~30s per-closure cap, not at it. At 30_000 this ceiling was unreachable: the
        * whole eval is killed at the cap first, and reported as a bare transport timeout naming the harness
@@ -115,10 +115,8 @@ beforeAll(async () => {
       // Obsidian's default the convert command produced wikilinks, and the
       // angle-bracket form the shots are about never appeared. Relative paths
       // are what makes the leading './' meaningful.
-      app.vault.setConfig('useMarkdownLinks', true);
-      app.vault.setConfig('newLinkFormat', 'relative');
+      await useVaultConfig({ values: { newLinkFormat: 'relative', showInlineTitle: false, useMarkdownLinks: true } });
 
-      app.vault.setConfig('showInlineTitle', false);
       app.updateInlineTitleDisplay();
 
       await sleep(SETTLE_DELAY_IN_MILLISECONDS);

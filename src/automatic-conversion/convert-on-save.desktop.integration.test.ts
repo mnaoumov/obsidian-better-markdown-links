@@ -74,9 +74,8 @@ type SaveTrigger = 'auto-save' | 'command';
 describe('convert on save (Desktop)', () => {
   beforeAll(async () => {
     await evalInObsidian({
-      async callback({ app, targetPath }) {
-        app.vault.setConfig('useMarkdownLinks', true);
-        app.vault.setConfig('newLinkFormat', 'absolute');
+      async callback({ app, lib: { useVaultConfig }, targetPath }) {
+        await useVaultConfig({ values: { newLinkFormat: 'absolute', useMarkdownLinks: true } });
 
         const existing = app.vault.getAbstractFileByPath(targetPath);
         if (existing) {

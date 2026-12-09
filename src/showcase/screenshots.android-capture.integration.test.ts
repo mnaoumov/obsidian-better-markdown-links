@@ -111,7 +111,7 @@ beforeAll(async () => {
   await vault.syncToDevice();
 
   await evalInObsidian({
-    async callback({ app, fontSizeInPixels, lib: { waitUntil }, subjectNotePath }) {
+    async callback({ app, fontSizeInPixels, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
       // A closure runs inside ONE Appium execute/sync call, which WebDriver caps
       // around 30s, so every wait in here stays comfortably under it.
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 15_000;
@@ -125,17 +125,12 @@ beforeAll(async () => {
         timeoutInMilliseconds: SETTLE_TIMEOUT_IN_MILLISECONDS
       });
 
-      app.vault.setConfig('baseFontSize', fontSizeInPixels);
-      app.updateFontSize();
-
       // The plugin generates links in the style the VAULT is set to. Left at
       // Obsidian's default the convert command produced wikilinks, and the
       // angle-bracket form the shots are about never appeared. Relative paths
       // are what makes the leading './' meaningful.
-      app.vault.setConfig('useMarkdownLinks', true);
-      app.vault.setConfig('newLinkFormat', 'relative');
-
-      app.vault.setConfig('showInlineTitle', false);
+      await useVaultConfig({ values: { baseFontSize: fontSizeInPixels, newLinkFormat: 'relative', showInlineTitle: false, useMarkdownLinks: true } });
+      app.updateFontSize();
       app.updateInlineTitleDisplay();
 
       await sleep(SETTLE_DELAY_IN_MILLISECONDS);

@@ -29,7 +29,7 @@ describe('an earlier generateMarkdownLink patch', () => {
     { useMarkdownLinks: true }
   ])('should keep the alias an earlier patch set (useMarkdownLinks: $useMarkdownLinks)', async ({ useMarkdownLinks }) => {
     const result = await evalInObsidian({
-      async callback({ app, pluginId, shouldUseMarkdownLinks }): Promise<Result> {
+      async callback({ app, lib: { useVaultConfig }, pluginId, shouldUseMarkdownLinks }): Promise<Result> {
         const SOURCE_PATH = 'earlier-patch-source.md';
         const TARGET_PATH = 'earlier-patch-target.md';
         const EARLIER_ALIAS = 'Earlier Alias';
@@ -44,8 +44,7 @@ describe('an earlier generateMarkdownLink patch', () => {
           throw new Error(`${TARGET_PATH} was not created`);
         }
 
-        const originalUseMarkdownLinks = app.vault.getConfig('useMarkdownLinks');
-        app.vault.setConfig('useMarkdownLinks', shouldUseMarkdownLinks);
+        const vaultConfigOverride = await useVaultConfig({ values: { useMarkdownLinks: shouldUseMarkdownLinks } });
 
         const fileManager = app.fileManager;
         await app.plugins.disablePlugin(pluginId);
@@ -76,7 +75,7 @@ describe('an earlier generateMarkdownLink patch', () => {
         try {
           withoutEarlierPatch = app.fileManager.generateMarkdownLink(targetFile, SOURCE_PATH);
         } finally {
-          app.vault.setConfig('useMarkdownLinks', originalUseMarkdownLinks);
+          await vaultConfigOverride.restore();
         }
 
         return { withCallerAlias, withEarlierAlias, withoutEarlierPatch };

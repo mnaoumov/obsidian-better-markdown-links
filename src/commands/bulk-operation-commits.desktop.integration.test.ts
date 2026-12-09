@@ -167,12 +167,11 @@ async function readSource(): Promise<string> {
  */
 async function startConvertLinksInFolder(): Promise<void> {
   await evalInObsidian({
-    async callback({ app, folderPath, mode, pluginId, sourceContent, sourcePath, targetPath }): Promise<void> {
+    async callback({ app, folderPath, lib: { useVaultConfig }, mode, pluginId, sourceContent, sourcePath, targetPath }): Promise<void> {
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 10_000;
       const SETTLE_POLL_INTERVAL_IN_MILLISECONDS = 100;
 
-      app.vault.setConfig('useMarkdownLinks', true);
-      app.vault.setConfig('newLinkFormat', 'relative');
+      await useVaultConfig({ values: { newLinkFormat: 'relative', useMarkdownLinks: true } });
 
       const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
       if (!settingTab) {
