@@ -82,11 +82,10 @@ Shared two
 describe('GitHub heading anchors (Desktop)', () => {
   beforeAll(async () => {
     await evalInObsidian({
-      async callback({ app, folder, linkStyleMode, mode, pluginId, targetContent, targetPath }): Promise<void> {
+      async callback({ app, folder, lib: { useVaultConfig }, linkStyleMode, mode, pluginId, targetContent, targetPath }): Promise<void> {
         const INDEX_TIMEOUT_IN_MILLISECONDS = 5000;
         const POLL_INTERVAL_IN_MILLISECONDS = 100;
-        app.vault.setConfig('useMarkdownLinks', true);
-        app.vault.setConfig('newLinkFormat', 'relative');
+        await useVaultConfig({ values: { newLinkFormat: 'relative', useMarkdownLinks: true } });
         const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
         if (!settingTab) {
           throw new Error(`Settings tab not found for plugin: ${pluginId}`);

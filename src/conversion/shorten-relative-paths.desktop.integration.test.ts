@@ -111,14 +111,13 @@ describe('shortening relative link paths (Desktop)', () => {
  */
 async function runScenario(params: RunScenarioParams): Promise<string> {
   return evalInObsidian({
-    async callback({ app, commandId, linkStyleMode, mode, newLinkFormat, obsidianModule, pluginId, shortenedContent, sourcePath, targetPath, unconvertedContent }): Promise<string> {
+    async callback({ app, commandId, lib: { useVaultConfig }, linkStyleMode, mode, newLinkFormat, obsidianModule, pluginId, shortenedContent, sourcePath, targetPath, unconvertedContent }): Promise<string> {
       const EDITOR_WAIT_ATTEMPTS = 50;
       const EDITOR_WAIT_INTERVAL_IN_MILLISECONDS = 50;
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 5000;
       const SETTLE_POLL_INTERVAL_IN_MILLISECONDS = 100;
 
-      app.vault.setConfig('useMarkdownLinks', false);
-      app.vault.setConfig('newLinkFormat', newLinkFormat);
+      await useVaultConfig({ values: { newLinkFormat, useMarkdownLinks: false } });
 
       const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
       if (!settingTab) {

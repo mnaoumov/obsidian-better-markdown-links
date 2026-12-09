@@ -54,6 +54,16 @@ import { LinkPathStyleMode } from '../settings/link-path-style-mode.ts';
 import { LinkStyleMode } from '../settings/link-style-mode.ts';
 
 /**
+ * This project's namespace on the renderer's global.
+ */
+interface BetterMarkdownLinksNamespace {
+  /**
+   * The names the recording wrapper saw `Advanced Metadata Cache`'s index asked for.
+   */
+  readonly nameLookups: string[];
+}
+
+/**
  * `app.metadataCache.getLinkSuggestions` as `Advanced Metadata Cache`'s `Names` module leaves it: the
  * function object the plugin under test duck-types, carrying the reverse lookup it reads.
  */
@@ -88,11 +98,11 @@ interface NamesModuleSwitchablePlugin {
 declare global {
   interface Window {
     /**
-     * The names the recording wrapper saw `Advanced Metadata Cache`'s index asked for, kept on the renderer's
-     * global so a later `evalInObsidian` call can read them back.
+     * This project's namespace on the renderer's global. Its `nameLookups` are the names the recording wrapper saw
+     * `Advanced Metadata Cache`'s index asked for, kept there so a later `evalInObsidian` call can read them back.
      */
     // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- The suite initializes, resets and deletes its recording buffer.
-    betterMarkdownLinksNameLookups?: string[];
+    __betterMarkdownLinks?: BetterMarkdownLinksNamespace;
   }
 }
 
@@ -791,9 +801,9 @@ async function installAdvancedMetadataCache(): Promise<void> {
 
       // The plugin under test reads the member off the function object at every call, so replacing it
       // here is seen by the very next lookup.
-      window.betterMarkdownLinksNameLookups = [];
+      window.__betterMarkdownLinks = { nameLookups: [] };
       getLinkSuggestions.getPathsByNameSafe = async (name: string): Promise<string[]> => {
-        window.betterMarkdownLinksNameLookups?.push(name);
+        window.__betterMarkdownLinks?.nameLookups.push(name);
         return await getPathsByNameSafe(name);
       };
     },
@@ -814,7 +824,7 @@ async function installAdvancedMetadataCache(): Promise<void> {
 async function readNameLookups(): Promise<string[]> {
   return await evalInObsidian({
     callback(): string[] {
-      return [...(window.betterMarkdownLinksNameLookups ?? [])];
+      return [...(window.__betterMarkdownLinks?.nameLookups ?? [])];
     },
     vaultPath: getTemporaryVault().path
   });
@@ -826,7 +836,7 @@ async function readNameLookups(): Promise<string[]> {
 async function resetNameLookups(): Promise<void> {
   await evalInObsidian({
     callback(): void {
-      window.betterMarkdownLinksNameLookups = [];
+      window.__betterMarkdownLinks = { nameLookups: [] };
     },
     vaultPath: getTemporaryVault().path
   });
@@ -842,7 +852,7 @@ async function resetNameLookups(): Promise<void> {
  */
 async function runScenario(params: RunScenarioParams): Promise<ScenarioResult> {
   return evalInObsidian({
-    async callback({ app, commandId, companions, content, dirtyPrefix, explicitCommandMode, obsidianModule, obsidianSettingsDefaultPathStyle, obsidianSettingsDefaultStyle, pluginId, selectionMarker, settings, settledAbsentMarker, settledMarker, sourcePath }): Promise<ScenarioResult> {
+    async callback({ app, commandId, companions, content, dirtyPrefix, explicitCommandMode, lib: { useVaultConfig }, obsidianModule, obsidianSettingsDefaultPathStyle, obsidianSettingsDefaultStyle, pluginId, selectionMarker, settings, settledAbsentMarker, settledMarker, sourcePath }): Promise<ScenarioResult> {
       const EDITOR_WAIT_ATTEMPTS = 50;
       const EDITOR_WAIT_INTERVAL_IN_MILLISECONDS = 50;
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 3000;
@@ -855,8 +865,7 @@ async function runScenario(params: RunScenarioParams): Promise<ScenarioResult> {
 
       // The `ObsidianSettingsDefault` modes read these, and other suites sharing the vault change them, so they
       // are pinned to Obsidian's own defaults rather than inherited from whichever suite ran before.
-      app.vault.setConfig('useMarkdownLinks', false);
-      app.vault.setConfig('newLinkFormat', 'shortest');
+      await useVaultConfig({ values: { newLinkFormat: 'shortest', useMarkdownLinks: false } });
 
       await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((pluginSettings) => {
         // Pinned so the scenarios assert the conversion, not the ambient link style.
@@ -1045,7 +1054,7 @@ async function uninstallAdvancedMetadataCache(): Promise<void> {
       }
 
       await app.plugins.loadManifests();
-      delete window.betterMarkdownLinksNameLookups;
+      delete window.__betterMarkdownLinks;
     },
     input: { pluginId: ADVANCED_METADATA_CACHE_PLUGIN_ID },
     vaultPath: getTemporaryVault().path

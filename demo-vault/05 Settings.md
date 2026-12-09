@@ -34,7 +34,7 @@ Open **Settings -> Community plugins -> `Advanced Link Format`** to configure th
 - `linkConversionMode`
   - when links are converted automatically: on explicit command, on save command, on auto save, or on every modification (see [03 Convert links](<./03 Convert links.md>)).
 - `shouldResolveLinksViaAliases`
-  - look an unresolved wikilink up against every note's `aliases` frontmatter and basename before converting it; explicit commands only (see [03 Convert links](<./03 Convert links.md>)).
+  - look an unresolved wikilink up against every note's `aliases` property and basename before converting it; explicit commands only (see [03 Convert links](<./03 Convert links.md>)).
 - `shouldCreateMissingNotes`
   - create the note when a wikilink still does not resolve after the alias lookup; explicit commands only, and it writes new files (see [03 Convert links](<./03 Convert links.md>)).
 
