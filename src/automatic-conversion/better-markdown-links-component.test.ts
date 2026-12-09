@@ -215,7 +215,8 @@ function createContext(options: CreateContextOptions = {}): TestContext {
     shouldUseAngleBrackets: false,
     shouldUseGitHubHeadingAnchors: options.shouldUseGitHubHeadingAnchors ?? false,
     shouldUseLeadingDotForRelativePaths: false,
-    shouldUseLeadingSlashForAbsolutePaths: true
+    shouldUseLeadingSlashForAbsolutePaths: true,
+    titleProperty: 'title'
   });
   const pluginSettingsComponent = strictProxy<PluginSettingsComponent>({ settings });
   const convertLinksInFile = vi.fn<LinkConverter['convertLinksInFile']>().mockResolvedValue(undefined);
@@ -360,7 +361,8 @@ describe('BetterMarkdownLinksComponent', () => {
         shouldIncludeAttachmentExtensionToEmbedAlias: true,
         shouldUseAngleBrackets: false,
         shouldUseLeadingDotForRelativePaths: false,
-        shouldUseLeadingSlashForAbsolutePaths: true
+        shouldUseLeadingSlashForAbsolutePaths: true,
+        titleProperty: 'title'
       });
       // No `linkStyle` KEY at all, not a `linkStyle: undefined`: these params are merged with
       // `Object.assign`, so the key would clobber a style another plugin's function had set.
@@ -505,6 +507,17 @@ describe('BetterMarkdownLinksComponent', () => {
       expect(context.convertLinksInFile).toHaveBeenCalledOnce();
       expect(context.convertLinksInFile.mock.calls[0]?.[0].file).toBe(file);
       expect(getProcessFileAbortControllers(context.component).has(file.path)).toBe(false);
+    });
+
+    // The converter keeps an existing link's text, so the probe must compare against the same answer: with the
+    // registered `titleProperty` default, every alias-less wikilink to a titled note would read as pending forever.
+    it('should probe with the title property switched off, as the converter converts', async () => {
+      const context = createContext();
+      vi.mocked(getReferences).mockReturnValue([makeLink('[[different]]')]);
+
+      await handleModify(context.component, makeTFile('note.md'));
+
+      expect(vi.mocked(convertLink)).toHaveBeenCalledWith(expect.objectContaining({ titleProperty: '' }));
     });
 
     it('should convert when the only pending change is a GitHub heading anchor', async () => {

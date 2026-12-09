@@ -186,6 +186,31 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       }),
       this.settingEx({
         desc: createFragment((f) => {
+          f.appendText('The property whose value becomes the default text of a new link to a note.');
+          f.createEl('br');
+          f.appendText('With ');
+          appendCodeBlock(f, 'title');
+          f.appendText(' and a note holding ');
+          appendCodeBlock(f, 'title: The note title');
+          f.appendText(': ');
+          appendCodeBlock(f, '[[note|The note title]]');
+          f.appendText(' or ');
+          appendCodeBlock(f, '[The note title](note.md)');
+          f.createEl('br');
+          f.appendText('A note without the property falls back to its folder name for a folder note, else its file name.');
+          f.createEl('br');
+          f.appendText('Applies to new links only: a link that already exists keeps its text when converted. Leave it empty to turn it off.');
+        }),
+        name: 'Title property',
+        render: (setting) => {
+          setting.addText((text) => {
+            text.setPlaceholder('title');
+            this.bind({ propertyName: 'titleProperty', valueComponent: text });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
           f.appendText('Which link style to write.');
           f.createEl('br');
           appendCodeBlock(f, 'Preserve existing');

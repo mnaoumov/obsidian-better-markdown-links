@@ -383,8 +383,12 @@ export function rewritePropertyValueLink(params: RewritePropertyValueLinkParams)
 function generateAutocompleteLink(params: GenerateAutocompleteLinkParams): string {
   const { app, targetFile, targetPathOrFile } = params;
   const targetPath = typeof targetPathOrFile === 'string' ? targetPathOrFile : targetPathOrFile.path;
-  // Core's caption only repeats what a wikilink displays anyway, so it would be a redundant `|alias`.
-  const isDefaultMarkdownCaption = params.isWikilinkForced && !params.isWikilinkInserted
+  // Core's caption is not the user's choice, so it gives way to the default text the library generates. For a forced
+  // wikilink it only repeats what the wikilink displays anyway, so it would be a redundant `|alias`. Without a subpath it is
+  // the base name, which would hide the `titleProperty` value (or a folder note's folder name). With a subpath it names
+  // the heading or block, which the library's default text would lose, so it is kept.
+  const isDefaultMarkdownCaption = !params.isWikilinkInserted
+    && (params.isWikilinkForced || params.subpath === '')
     && params.alias === getDefaultMarkdownCaption(targetPath, params.subpath);
   const generatedLink = generateMarkdownLink(normalizeOptionalProperties<Parameters<typeof generateMarkdownLink>[0]>({
     alias: isDefaultMarkdownCaption ? undefined : params.alias,

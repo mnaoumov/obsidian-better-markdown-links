@@ -71,6 +71,13 @@ export class PluginSettings {
   public shouldUseLeadingSlashForAbsolutePaths = true;
 
   /**
+   * The note property whose value becomes the default display text of a NEW link to a Markdown note
+   * (`[[note|The title]]`, `[The title](note.md)`). Empty turns it off. A link that already exists keeps its
+   * text: conversion never adds or replaces it.
+   */
+  public titleProperty = 'title';
+
+  /**
    * Entries matched against the TARGET of each link rather than against the note holding it. A link whose
    * target matches is left exactly as written by every pass. Same entry syntax as {@link excludePaths}.
    */

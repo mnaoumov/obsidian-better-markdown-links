@@ -44,6 +44,8 @@ Open **Settings -> Community plugins -> `Better Markdown Links`** to configure t
   - allow embeds to keep an empty alias instead of filling one in.
 - `shouldIncludeAttachmentExtensionToEmbedAlias`
   - include the file extension in an attachment embed's generated alias.
+- `titleProperty`
+  - the property whose value becomes the default text of a new link to a note, `title` by default; a note without it shows its folder name for a folder note, else its file name. Empty turns it off. Existing links keep their text when converted (see [07 Link titles](<./07 Link titles.md>)).
 - `shouldAppendFileNameWhenDemotingEmbeds`
   - append the target's file name as a sub-bullet when demoting an embed to a link (see [04 Demote embeds](<./04 Demote embeds.md>)).
 
