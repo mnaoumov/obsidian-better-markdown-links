@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## 6.10.0
+
+This release has 2 new features, 1 fix and 2 documentation changes. 12 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- rename the plugin to `Advanced Link Format`, formerly `Better Markdown Links`
+- **settings:** title property for the default text of new links
+
+### Fixed
+
+- say properties, not frontmatter, in setting names and docs
+
+### Documentation
+
+- **readme:** move to the four-audience shape with the convert-links film as hero
+- build the documentation site from the demo vault
+
 ## 6.9.0
 
 This release has 2 new features and 1 documentation change. 2 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
