@@ -7,7 +7,7 @@ Beyond formatting new links, `Advanced Link Format` can rewrite links that alrea
 Four style-agnostic commands are available in the Command Palette (four more force the Markdown style - see [Forcing Markdown links](#forcing-markdown-links) below - and four more force relative paths - see [Forcing a link path style](#forcing-a-link-path-style)):
 
 - `Advanced Link Format: Convert links in current selection`
-  - rewrites only the links inside what you have selected (also available by right-clicking inside the editor). The command is greyed out when nothing is selected, so it can never be mistaken for the whole-note one. A link the selection covers only partly is left alone, and links in frontmatter are never in a selection.
+  - rewrites only the links inside what you have selected (also available by right-clicking inside the editor). The command is greyed out when nothing is selected, so it can never be mistaken for the whole-note one. A link the selection covers only partly is left alone, and links in properties are never in a selection.
 - `Advanced Link Format: Convert links in current file`
   - rewrites links in the active note.
 - `Advanced Link Format: Convert links in current folder`
@@ -163,7 +163,7 @@ Manual equivalent: pick from the **Link style** dropdown in **Settings -> Commun
 
 Since Obsidian 1.11, `related: "[Simple note](<Simple note.md>)"` is a link just like `related: "[[Simple note]]"`: it shows as a link in the properties, counts as a backlink, follows a rename, and matches a Bases `file.hasLink()` filter. One difference is left in Obsidian itself: Bases reads the markdown form as text rather than as a link, so a filter that compares the property with a link, such as `related == link("Simple note")`, drops a converted note from its table.
 
-This plugin closes that gap: with **Should treat frontmatter markdown links as links in Bases** (`shouldTreatFrontmatterMarkdownLinksAsLinksInBases`, on by default), Bases reads a markdown link in a property as a link, the way it reads a wikilink, in a single value and in a list.
+This plugin closes that gap: with **Should treat property markdown links as links in Bases** (`shouldTreatFrontmatterMarkdownLinksAsLinksInBases`, on by default), Bases reads a markdown link in a property as a link, the way it reads a wikilink, in a single value and in a list.
 
 ```code-button
 ---
@@ -179,9 +179,9 @@ caption: Let Bases read property markdown links as text
 await require('/demoSetup.ts').changeSettings(app, { shouldTreatFrontmatterMarkdownLinksAsLinksInBases: false });
 ```
 
-Manual equivalent: toggle **Should treat frontmatter markdown links as links in Bases** in **Settings -> Community plugins -> `Advanced Link Format`**.
+Manual equivalent: toggle **Should treat property markdown links as links in Bases** in **Settings -> Community plugins -> `Advanced Link Format`**.
 
-Still, by default neither the Markdown style nor the convert-to-Markdown commands touch a wikilink in a note's properties: its path style is still converted, but it stays a wikilink, because converting rewrites your notes. The wikilinks note above has a `related` property to show it. The **Should convert frontmatter wikilinks to markdown** setting (`shouldConvertFrontmatterWikilinksToMarkdown`) converts them too. A property holding several links in one value still needs [`Frontmatter Markdown Links`](https://github.com/mnaoumov/obsidian-frontmatter-markdown-links).
+Still, by default neither the Markdown style nor the convert-to-Markdown commands touch a wikilink in a note's properties: its path style is still converted, but it stays a wikilink, because converting rewrites your notes. The wikilinks note above has a `related` property to show it. The **Should convert property wikilinks to markdown** setting (`shouldConvertFrontmatterWikilinksToMarkdown`) converts them too. A property holding several links in one value still needs [`Frontmatter Markdown Links`](https://github.com/mnaoumov/obsidian-frontmatter-markdown-links).
 
 ```code-button
 ---
@@ -197,7 +197,7 @@ caption: Leave property wikilinks alone (the default)
 await require('/demoSetup.ts').changeSettings(app, { shouldConvertFrontmatterWikilinksToMarkdown: false });
 ```
 
-Manual equivalent: toggle **Should convert frontmatter wikilinks to markdown** in **Settings -> Community plugins -> `Advanced Link Format`**.
+Manual equivalent: toggle **Should convert property wikilinks to markdown** in **Settings -> Community plugins -> `Advanced Link Format`**.
 
 ## Forcing a link path style
 
@@ -272,12 +272,12 @@ Manual equivalent: pick from the **Link path style** dropdown in **Settings -> C
 
 ## Links that do not resolve
 
-A wikilink can name a note by an **alias** — `[[The Simple One]]`, where `The Simple One` appears in another note's `aliases` frontmatter rather than in its file name. Obsidian resolves that fine. A markdown link cannot: it has only a path. So converting an alias-only wikilink naively produces `[The Simple One](<The Simple One.md>)`, pointing at a note that does not exist.
+A wikilink can name a note by an **alias** — `[[The Simple One]]`, where `The Simple One` appears in another note's `aliases` property rather than in its file name. Obsidian resolves that fine. A markdown link cannot: it has only a path. So converting an alias-only wikilink naively produces `[The Simple One](<The Simple One.md>)`, pointing at a note that does not exist.
 
 Two opt-in settings deal with this, applied in order and **only when you run a convert command yourself**. The automatic modes above never trigger them — creating notes on every auto-save would litter the vault.
 
 - **Should resolve links via aliases** (`shouldResolveLinksViaAliases`)
-  - looks an unresolved wikilink up against every note's `aliases` frontmatter and its basename, and points the converted link at the note when **exactly one** answers to the name.
+  - looks an unresolved wikilink up against every note's `aliases` property and its basename, and points the converted link at the note when **exactly one** answers to the name.
   - when several notes carry the name, the link is left exactly as it is. There is no right answer to write, and the unresolved marker Obsidian is showing you is information rather than a gap to be filled.
   - off by default because the lookup also matches by file name, and a wikilink only reaches it once Obsidian itself has failed to resolve it: a file-name match here is one Obsidian refused, found only through this plugin's laxer casing and spacing rules.
   - by default the lookup walks every note in the vault for each unresolved link. With [Advanced Metadata Cache](https://github.com/mnaoumov/obsidian-advanced-metadata-cache) installed and its **Names** module on, it reads that plugin's name index instead. The answers are the same, but a whole-vault conversion no longer costs a vault walk per link.

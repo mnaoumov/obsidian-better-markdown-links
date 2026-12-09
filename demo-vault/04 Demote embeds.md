@@ -82,7 +82,7 @@ There is no button for this one, because the interesting half is the gesture: pr
 
 An embed the selection covers only partly is left alone rather than half-rewritten, so you can select roughly and still get a sensible result. Selecting nothing greys the command out: an empty selection never means "the whole note".
 
-The selection reaches only the body of a note. Links in frontmatter carry no position in the text, so a selection can never contain one, and neither the frontmatter settings nor a canvas is affected by this command.
+The selection reaches only the body of a note. Links in properties carry no position in the text, so a selection can never contain one, and neither the property settings nor a canvas is affected by this command.
 
 ## Scope
 

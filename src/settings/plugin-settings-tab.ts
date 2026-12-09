@@ -242,7 +242,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       }),
       this.settingEx({
         desc: createFragment((f) => {
-          f.appendText('Whether a wikilink in a note\'s properties, such as ');
+          f.appendText('Whether a wikilink in a note\'s properties (the YAML frontmatter at the top of the note), such as ');
           appendCodeBlock(f, 'base: "[[table.base]]"');
           f.appendText(', is converted to a markdown link like the links in the note\'s body.');
           f.createEl('br');
@@ -253,12 +253,12 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           f.appendText('Obsidian\'s Bases on its own still reads it as text rather than a link, so a filter comparing the property with a link, such as ');
           appendCodeBlock(f, 'related == link("Note")');
           f.appendText(', drops a converted note from its table. ');
-          appendCodeBlock(f, 'Should treat frontmatter markdown links as links in Bases');
+          appendCodeBlock(f, 'Should treat property markdown links as links in Bases');
           f.appendText(' fixes that.');
           f.createEl('br');
           f.appendText('Either way, a property wikilink\'s path style is still converted.');
         }),
-        name: 'Should convert frontmatter wikilinks to markdown',
+        name: 'Should convert property wikilinks to markdown',
         render: (setting) => {
           setting.addToggle((toggle) => {
             this.bind({ propertyName: 'shouldConvertFrontmatterWikilinksToMarkdown', valueComponent: toggle });
@@ -275,7 +275,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           appendCodeBlock(f, 'related == link("Note")');
           f.appendText(', drops the note from its table.');
         }),
-        name: 'Should treat frontmatter markdown links as links in Bases',
+        name: 'Should treat property markdown links as links in Bases',
         render: (setting) => {
           setting.addToggle((toggle) => {
             this.bind({ propertyName: 'shouldTreatFrontmatterMarkdownLinksAsLinksInBases', valueComponent: toggle });
@@ -431,7 +431,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
         desc: createFragment((f) => {
           f.appendText('Whether to look an unresolved wikilink up against every note\'s ');
           appendCodeBlock(f, 'aliases');
-          f.appendText(' frontmatter and basename before converting it.');
+          f.appendText(' property and basename before converting it.');
           f.createEl('br');
           f.appendText('A markdown link cannot carry an alias the way ');
           appendCodeBlock(f, '[[Some Alias]]');
