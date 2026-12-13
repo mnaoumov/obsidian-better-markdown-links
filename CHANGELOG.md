@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 6.11.0
+
+This release has 2 new features and 1 fix. 1 maintenance commit (tests, build, CI, refactoring, dependencies) is not listed.
+
+### New
+
+- **link-titles:** refresh link captions when a note title changes
+- **settings:** link the update notice straight to the repository changelog
+
+### Fixed
+
+- Link conversion drops the `\(` / `\)` escape, so a link to a file with an unbalanced parenthesis stops parsing (#49)
+
 ## 6.10.0
 
 This release has 2 new features, 1 fix and 2 documentation changes. 12 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
