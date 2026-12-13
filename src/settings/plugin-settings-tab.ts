@@ -199,7 +199,11 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           f.createEl('br');
           f.appendText('A note without the property falls back to its folder name for a folder note, else its file name.');
           f.createEl('br');
-          f.appendText('Applies to new links only: a link that already exists keeps its text when converted. Leave it empty to turn it off.');
+          f.appendText('Applies to new links only: a link that already exists keeps its text when converted.');
+          f.createEl('br');
+          f.appendText('When a note\'s title changes, every link whose text is the old title gets the new one.');
+          f.createEl('br');
+          f.appendText('Leave it empty to turn it off.');
         }),
         name: 'Title property',
         render: (setting) => {

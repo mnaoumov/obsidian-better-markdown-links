@@ -83,6 +83,25 @@ vi.mock('@mnaoumov/obsidian-lib/components/settings-migration-component', async 
   };
 });
 
+// The same treatment for the obsidian-lib link title caption refresh. What is this plugin's own is the wiring: the
+// title property setting behind its provider, and the notice and lock components. The refresh itself belongs to
+// obsidian-lib and is tested there.
+const { linkTitleCaptionRefreshStub } = vi.hoisted(() => ({
+  linkTitleCaptionRefreshStub: vi.fn<(params: LinkTitleCaptionRefreshComponentParams) => object>()
+}));
+
+vi.mock('@mnaoumov/obsidian-lib/components/link-title-caption-refresh-component', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@mnaoumov/obsidian-lib/components/link-title-caption-refresh-component')>();
+  // eslint-disable-next-line prefer-arrow-callback -- a vi.fn used with `new` must be a non-arrow function returning a fresh real Component.
+  linkTitleCaptionRefreshStub.mockImplementation(function NamedStub(): Component {
+    return new Component();
+  });
+  return {
+    ...actual,
+    LinkTitleCaptionRefreshComponent: linkTitleCaptionRefreshStub
+  };
+});
+
 // `PluginDataHandler` and `PluginEventSourceImpl` are NOT stubbed: the base
 // builds its own settings component out of them during `onload`, and that component really calls
 // `pluginEventSource.on`, so a bare `vi.fn()` double makes the base throw before `onloadImpl` runs.
@@ -134,6 +153,13 @@ interface AppGlobal {
 
 interface IsEnabledReader {
   readonly isEnabled: (this: void) => boolean;
+}
+
+interface LinkTitleCaptionRefreshComponentParams {
+  readonly app: unknown;
+  readonly pluginNoticeComponent: unknown;
+  readonly resourceLockComponent: unknown;
+  readonly titlePropertyProvider: (this: void) => string;
 }
 
 interface PluginApisReader {
@@ -333,6 +359,35 @@ describe('Plugin', () => {
     expect(isUndoEnabled()).toBe(true);
   });
 
+  it('should wire up the link title caption refresh once on load, with the notice and lock components', async () => {
+    await createLoadedPlugin();
+
+    expect(linkTitleCaptionRefreshStub).toHaveBeenCalledOnce();
+    const params = linkTitleCaptionRefreshParams();
+    expect(params.app).toBe(app);
+    expect(params.pluginNoticeComponent).toBeTruthy();
+    expect(params.resourceLockComponent).toBeTruthy();
+  });
+
+  // The provider is read on every change, so editing the title property, or clearing it to turn the refresh off,
+  // applies without a reload.
+  it('should read the title property setting each time the refresh asks for it', async () => {
+    const settingsComponent = await loadAndTakeSettingsComponent();
+    const { titlePropertyProvider } = linkTitleCaptionRefreshParams();
+
+    expect(titlePropertyProvider()).toBe('title');
+
+    await settingsComponent.editAndSave((settings) => {
+      settings.titleProperty = 'name';
+    });
+    expect(titlePropertyProvider()).toBe('name');
+
+    await settingsComponent.editAndSave((settings) => {
+      settings.titleProperty = '';
+    });
+    expect(titlePropertyProvider()).toBe('');
+  });
+
   it('should wire up the settings migration once on load', async () => {
     await createLoadedPlugin();
 
@@ -453,6 +508,15 @@ describe('Plugin', () => {
     );
   });
 });
+
+function linkTitleCaptionRefreshParams(): LinkTitleCaptionRefreshComponentParams {
+  const call = linkTitleCaptionRefreshStub.mock.calls[0];
+  if (!call) {
+    throw new Error('The plugin did not construct a LinkTitleCaptionRefreshComponent.');
+  }
+
+  return call[0];
+}
 
 function migrationParams(): SettingsMigrationComponentParams {
   const call = settingsMigrationStub.mock.calls[0];

@@ -28,6 +28,10 @@ Manual equivalent:
 
 The title is the default text of a NEW link only. Converting a note never adds a title to a link it already has, and never replaces the text a link already shows: `[[Release notes 2026-12]]` stays exactly that. Edit a link's text by hand to change what it shows.
 
+## When a title changes
+
+A link that shows a note's title keeps up with it. Change the `title` property of a note, and once you pause typing, every link to it whose text is the old title shows the new one. A note that gains a title turns links showing its file name into the title, and a note that loses its title turns them back. A link with no text of its own, such as `[[Release notes 2026-12]]`, and a link whose text is anything else are left alone.
+
 ## The setting
 
 **Title property** in **Settings -> Community plugins -> `Advanced Link Format`** names the property to read, `title` by default. Use another property, such as `name`, or leave it empty to turn this off and go back to file names.
