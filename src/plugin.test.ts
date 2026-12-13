@@ -142,6 +142,7 @@ interface PluginApisReader {
 
 interface PluginSettingsTabComponentParams {
   readonly commandHandlerComponent?: unknown;
+  readonly gitHubRepo?: string;
 }
 
 interface PluginSuggestionComponentParams {
@@ -250,6 +251,14 @@ describe('Plugin', () => {
 
     expect(pluginSettingsTabComponentStub).toHaveBeenCalledOnce();
     expect(pluginSettingsTabComponentStub.mock.calls[0]?.[0].commandHandlerComponent).toBeInstanceOf(CommandHandlerComponent);
+  });
+
+  // The update notice's What's new button opens this repository's changelog directly, instead of looking the
+  // repository up in Obsidian's community plugin list.
+  it('should hand the repository to the settings tab for the changelog notice', async () => {
+    await createLoadedPlugin();
+
+    expect(pluginSettingsTabComponentStub.mock.calls[0]?.[0].gitHubRepo).toBe('mnaoumov/obsidian-better-markdown-links');
   });
 
   it('should suggest Advanced Rename and Delete Handler instead', async () => {
