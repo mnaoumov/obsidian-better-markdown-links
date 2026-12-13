@@ -4,6 +4,7 @@ import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-hand
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
 import { UndoBulkOperationCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/undo-bulk-operation-command-handler';
 import { BulkOperationCommitComponent } from '@mnaoumov/obsidian-lib/components/bulk-operation-commit-component';
+import { LinkTitleCaptionRefreshComponent } from '@mnaoumov/obsidian-lib/components/link-title-caption-refresh-component';
 import { PluginSettingsTabComponent } from '@mnaoumov/obsidian-lib/components/plugin-settings-tab-component';
 import { PluginSuggestionComponent } from '@mnaoumov/obsidian-lib/components/plugin-suggestion-component';
 import { SettingsMigrationComponent } from '@mnaoumov/obsidian-lib/components/settings-migration-component';
@@ -161,6 +162,17 @@ export class Plugin extends PluginBase {
       new BasesFrontmatterMarkdownLinkComponent({
         app: this.app,
         pluginSettingsComponent
+      })
+    );
+
+    // A link generated with the title property carries the note's title as its caption. A title edit alone
+    // rewrites nothing in Obsidian, so this keeps those captions current; an empty title property turns it off.
+    this.addChild(
+      new LinkTitleCaptionRefreshComponent({
+        app: this.app,
+        pluginNoticeComponent: this.pluginNoticeComponent,
+        resourceLockComponent: this.resourceLockComponent,
+        titlePropertyProvider: (): string => pluginSettingsComponent.settings.titleProperty
       })
     );
 
