@@ -56,6 +56,20 @@
       "why": "TypeScript 7 (tsgo) breaks this toolchain: @typescript-eslint's parser crashes on the native API, so type-aware ESLint cannot run on 7. @typescript-eslint peer-requires the range below, so 6.x is the last usable major. Hold until @mnaoumov/typescript-dev-toolkit migrates.",
       "check": "node -e \"process.stdout.write(require('typescript-eslint/package.json').peerDependencies.typescript)\"",
       "expect": ">=4.8.4 <6.1.0"
+    },
+    "@mnaoumov/obsidian-lib": {
+      "section": "overrides",
+      "why": "Points the peer @mnaoumov/obsidian-dev-toolkit declares at the root obsidian-lib 14, whose 14.0.1 escapes an unbalanced parenthesis in a markdown link destination (issue #49). obsidian-dev-toolkit 15.4.0 peer-requires obsidian-lib up to ^13.0.0, so npm refuses the tree without it. The toolkit bundles its own copy of obsidian-lib into the integration test plugin and uses no API that 14.0.0 removed (the broken-link-candidates and misplaced-attachment modules), and this plugin uses neither module.",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@mnaoumov/obsidian-dev-toolkit/package.json','utf8')).peerDependencies['@mnaoumov/obsidian-lib'])\"",
+      "expect": "^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0 || ^13.0.0",
+      "manualCheck": "Remove the override when obsidian-dev-toolkit peer-accepts ^14.0.0."
+    },
+    "css-what": {
+      "section": "overrides",
+      "why": "Clears GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff (css-what <8.1.0, patched in 8.1.0). Reached only through dev tooling: obsidian-integration-testing -> webdriverio -> cheerio -> cheerio-select (and its css-select 5.2.2), which declare css-what ^6.1.0, and the docs site: astro -> svgo -> css-select. No direct bump gets there. 8.x is ESM-only, which the CommonJS css-select 5 loads through require(esm) on current Node. NEVER take the npm audit fix --force remedy: it downgrades obsidian-integration-testing to 1.1.2.",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/cheerio-select/package.json','utf8')).dependencies['css-what'])\"",
+      "expect": "^6.1.0",
+      "manualCheck": "Remove the override when cheerio-select and css-select both declare css-what ^8.1.0 or later. Re-run npm audit and the integration suites."
     }
   }
 }
