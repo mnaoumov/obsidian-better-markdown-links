@@ -284,7 +284,7 @@ describe('Plugin', () => {
   it('should hand the repository to the settings tab for the changelog notice', async () => {
     await createLoadedPlugin();
 
-    expect(pluginSettingsTabComponentStub.mock.calls[0]?.[0].gitHubRepo).toBe('mnaoumov/obsidian-better-markdown-links');
+    expect(pluginSettingsTabComponentStub.mock.calls[0]?.[0].gitHubRepo).toBe('mnaoumov/obsidian-advanced-link-format');
   });
 
   it('should suggest Advanced Rename and Delete Handler instead', async () => {
