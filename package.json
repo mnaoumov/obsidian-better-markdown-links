@@ -67,7 +67,7 @@
     "@astrojs/starlight": "^0.43.3",
     "@commitlint/cli": "^21.3.0",
     "@mnaoumov/obsidian-dev-toolkit": "^15.4.0",
-    "@mnaoumov/typescript-dev-toolkit": "^14.1.3",
+    "@mnaoumov/typescript-dev-toolkit": "^14.1.4",
     "@mnaoumov/typescript-test-toolkit": "^1.2.0",
     "@obsidian-typings/obsidian-public-latest": "^6.66.0",
     "@resvg/resvg-js": "^2.6.2",
