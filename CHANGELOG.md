@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 6.11.1
+
+This release has 1 fix. 1 maintenance commit (tests, build, CI, refactoring, dependencies) is not listed.
+
+### Fixed
+
+- point every link at the renamed repository
+
 ## 6.11.0
 
 This release has 2 new features and 1 fix. 1 maintenance commit (tests, build, CI, refactoring, dependencies) is not listed.
