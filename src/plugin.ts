@@ -108,7 +108,7 @@ export class Plugin extends PluginBase {
     this.addChild(
       new PluginSettingsTabComponent({
         commandHandlerComponent: this.commandHandlerComponent,
-        gitHubRepo: 'mnaoumov/obsidian-better-markdown-links',
+        gitHubRepo: 'mnaoumov/obsidian-advanced-link-format',
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
           plugin: this,
@@ -282,7 +282,7 @@ export class Plugin extends PluginBase {
       }),
       new OpenBugReportCommandHandler({
         app: this.app,
-        gitHubRepo: 'mnaoumov/obsidian-better-markdown-links',
+        gitHubRepo: 'mnaoumov/obsidian-advanced-link-format',
         pluginId: this.manifest.id
       }),
       new OpenDemoVaultCommandHandler({

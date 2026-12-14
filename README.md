@@ -1,6 +1,6 @@
 # Advanced Link Format
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-better-markdown-links)](https://github.com/mnaoumov/obsidian-better-markdown-links/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27better-markdown-links%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/better-markdown-links) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-better-markdown-links?label=Obsidian)](https://github.com/mnaoumov/obsidian-better-markdown-links/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-better-markdown-links)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-advanced-link-format)](https://github.com/mnaoumov/obsidian-advanced-link-format/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27better-markdown-links%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/better-markdown-links) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-advanced-link-format?label=Obsidian)](https://github.com/mnaoumov/obsidian-advanced-link-format/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-advanced-link-format)
 
 Formats new and existing links: angle brackets, relative paths with `./`, Markdown style, link text from a title property. Converts links in bulk, demotes embeds to links, and resolves links strictly or by `GitHub` heading anchors.
 
@@ -8,7 +8,7 @@ Formerly named `Better Markdown Links`: the plugin id `better-markdown-links`, y
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-better-markdown-links/blob/HEAD/images/films/convert-links.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-better-markdown-links/HEAD/images/films/convert-links.png"><img src="images/films/convert-links.gif" alt="The Convert links in current file command rewrites a note's percent-escaped links and wikilink into angle-bracket links with a leading ./, and a link then picked from the [[ autocomplete comes out the same way" width="600"></picture></a>
+<a href="https://github.com/mnaoumov/obsidian-advanced-link-format/blob/HEAD/images/films/convert-links.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-advanced-link-format/HEAD/images/films/convert-links.png"><img src="images/films/convert-links.gif" alt="The Convert links in current file command rewrites a note's percent-escaped links and wikilink into angle-bracket links with a leading ./, and a link then picked from the [[ autocomplete comes out the same way" width="600"></picture></a>
 
 <!-- markdownlint-enable MD033 -->
 
@@ -24,9 +24,9 @@ Formerly named `Better Markdown Links`: the plugin id `better-markdown-links`, y
 
 The documentation is an interactive demo vault, with awkward paths already in place to try each feature against. You can open it by:
 
-1. [Browsing it online](https://mnaoumov.dev/obsidian-better-markdown-links/), with nothing installed.
+1. [Browsing it online](https://mnaoumov.dev/obsidian-advanced-link-format/), with nothing installed.
 2. Running the `Advanced Link Format: Open demo vault` command, on desktop.
-3. Downloading `better-markdown-links-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-better-markdown-links/releases).
+3. Downloading `better-markdown-links-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-advanced-link-format/releases).
 
 ## Feature tour
 
@@ -36,17 +36,17 @@ Obsidian writes a path with spaces as `Notes%20with%20spaces/first%20chapter.md`
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-better-markdown-links/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="Readable paths, angle brackets, an explicit ./" width="600"></a>
+<a href="https://github.com/mnaoumov/obsidian-advanced-link-format/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="Readable paths, angle brackets, an explicit ./" width="600"></a>
 
 <!-- markdownlint-enable MD033 -->
 
-More: [Angle bracket links](https://mnaoumov.dev/obsidian-better-markdown-links/guides/angle-bracket-links/)
+More: [Angle bracket links](https://mnaoumov.dev/obsidian-advanced-link-format/guides/angle-bracket-links/)
 
 ### Relative links
 
 Obsidian writes a relative path with no leading `./`, which other editors read as a path from the vault root. This plugin adds the `./`, so the link means the same thing everywhere. Strict resolution, an option, makes Obsidian follow links the same way: relative to the note or as a vault path, never by guessing between same-named notes.
 
-More: [Relative links](https://mnaoumov.dev/obsidian-better-markdown-links/guides/relative-links/)
+More: [Relative links](https://mnaoumov.dev/obsidian-advanced-link-format/guides/relative-links/)
 
 ### Convert links
 
@@ -54,34 +54,34 @@ Convert the links already in a selection, a note, a folder or the whole vault, o
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-better-markdown-links/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="Convert one note, one folder, or the whole vault" width="600"></a>
+<a href="https://github.com/mnaoumov/obsidian-advanced-link-format/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="Convert one note, one folder, or the whole vault" width="600"></a>
 
 <!-- markdownlint-enable MD033 -->
 
-More: [Convert links](https://mnaoumov.dev/obsidian-better-markdown-links/guides/convert-links/), [Demote embeds](https://mnaoumov.dev/obsidian-better-markdown-links/guides/demote-embeds/)
+More: [Convert links](https://mnaoumov.dev/obsidian-advanced-link-format/guides/convert-links/), [Demote embeds](https://mnaoumov.dev/obsidian-advanced-link-format/guides/demote-embeds/)
 
 ### `GitHub` heading anchors
 
 Follow `[x](note.md#my-heading)` the way `GitHub` does, and optionally write heading links that way too, so they work on `GitHub` and in Obsidian alike.
 
-More: [GitHub heading anchors](https://mnaoumov.dev/obsidian-better-markdown-links/guides/github-heading-anchors/)
+More: [GitHub heading anchors](https://mnaoumov.dev/obsidian-advanced-link-format/guides/github-heading-anchors/)
 
 ### Link titles
 
 A new link shows the note's `title` property rather than its file name: `[[2026-12-01|What changed in December]]`, `[What changed in December](<2026-12-01.md>)`. The property is a setting, and links you already have keep their text.
 
-More: [Link titles](https://mnaoumov.dev/obsidian-better-markdown-links/guides/link-titles/)
+More: [Link titles](https://mnaoumov.dev/obsidian-advanced-link-format/guides/link-titles/)
 
 ## Documentation
 
-- [Documentation](https://mnaoumov.dev/obsidian-better-markdown-links/): the demo vault as a website, one guide per feature.
-- [Settings](https://mnaoumov.dev/obsidian-better-markdown-links/guides/settings/): every option, and the rename and delete handling that moved to [`Advanced Rename and Delete Handler`](https://community.obsidian.md/plugins/advanced-rename-and-delete-handler) in 5.0.0.
-- [Markdown links in properties](https://mnaoumov.dev/obsidian-better-markdown-links/guides/convert-links/#wikilinks-in-properties): why property wikilinks stay wikilinks by default, and how Bases matches a Markdown link like a wikilink.
-- [For plugin developers](https://github.com/mnaoumov/obsidian-better-markdown-links/blob/HEAD/docs/plugin-api.md): the `generateMarkdownLinkExtended()` API, declared in `api.d.ts` and `api-contract.ts`.
+- [Documentation](https://mnaoumov.dev/obsidian-advanced-link-format/): the demo vault as a website, one guide per feature.
+- [Settings](https://mnaoumov.dev/obsidian-advanced-link-format/guides/settings/): every option, and the rename and delete handling that moved to [`Advanced Rename and Delete Handler`](https://community.obsidian.md/plugins/advanced-rename-and-delete-handler) in 5.0.0.
+- [Markdown links in properties](https://mnaoumov.dev/obsidian-advanced-link-format/guides/convert-links/#wikilinks-in-properties): why property wikilinks stay wikilinks by default, and how Bases matches a Markdown link like a wikilink.
+- [For plugin developers](https://github.com/mnaoumov/obsidian-advanced-link-format/blob/HEAD/docs/plugin-api.md): the `generateMarkdownLinkExtended()` API, declared in `api.d.ts` and `api-contract.ts`.
 - [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `better-markdown-links`) are hidden by default.
-- [Changelog](https://github.com/mnaoumov/obsidian-better-markdown-links/blob/HEAD/CHANGELOG.md)
-- [Contributing](https://github.com/mnaoumov/obsidian-better-markdown-links/blob/HEAD/CONTRIBUTING.md)
-- [Beta versions](https://github.com/mnaoumov/obsidian-better-markdown-links/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-better-markdown-links).
+- [Changelog](https://github.com/mnaoumov/obsidian-advanced-link-format/blob/HEAD/CHANGELOG.md)
+- [Contributing](https://github.com/mnaoumov/obsidian-advanced-link-format/blob/HEAD/CONTRIBUTING.md)
+- [Beta versions](https://github.com/mnaoumov/obsidian-advanced-link-format/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-advanced-link-format).
 
 ## See also
 
@@ -117,11 +117,11 @@ Last searched for similar plugins on 2026-11-23.
 
 ### Filing an issue (for AI agents and humans)
 
-Open issues through the [issue forms](https://github.com/mnaoumov/obsidian-better-markdown-links/issues/new/choose), not as blank issues.
+Open issues through the [issue forms](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/new/choose), not as blank issues.
 
 To report a bug from inside Obsidian, run the `Advanced Link Format: Report a bug` command. It opens the bug form with the plugin version, the Obsidian version and your operating system already filled in.
 
-Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/obsidian-better-markdown-links/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the plugin version, the Obsidian version and your operating system.
+Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/obsidian-advanced-link-format/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the plugin version, the Obsidian version and your operating system.
 
 ## License
 
